@@ -1,19 +1,19 @@
 /*  smplayer, GUI front-end for mplayer.
-    Copyright (C) 2006-2026 Ricardo Villalba <ricardo@smplayer.info>
+	Copyright (C) 2006-2026 Ricardo Villalba <ricardo@smplayer.info>
 
-    This program is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
+	This program is free software; you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation; either version 2 of the License, or
+	(at your option) any later version.
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+	You should have received a copy of the GNU General Public License
+	along with this program; if not, write to the Free Software
+	Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 #ifndef PLAYLIST_H
@@ -33,15 +33,22 @@
 #include "youtube/retrieveyoutubeurl.h"
 #endif
 
-//#define PLAYLIST_DOUBLE_TOOLBAR
+// #define PLAYLIST_DOUBLE_TOOLBAR
 #define PLAYLIST_DELETE_FROM_DISK
 
 #define DELAYED_PLAY
 
-class PLItem : public QStandardItem {
+class PLItem : public QStandardItem
+{
 public:
-	 enum PLItem_Roles { Role_Played = Qt::UserRole + 2, Role_Current = Qt::UserRole + 3, Role_Params = Qt::UserRole + 4,
-                         Role_Video_URL = Qt::UserRole + 5, Role_Icon_URL = Qt::UserRole + 6 };
+	enum PLItem_Roles
+	{
+		Role_Played = Qt::UserRole + 2,
+		Role_Current = Qt::UserRole + 3,
+		Role_Params = Qt::UserRole + 4,
+		Role_Video_URL = Qt::UserRole + 5,
+		Role_Icon_URL = Qt::UserRole + 6
+	};
 
 	PLItem();
 	PLItem(const QString filename, const QString name, double duration);
@@ -50,9 +57,9 @@ public:
 	void setFilename(const QString filename);
 	void setName(const QString name);
 	void setDuration(double duration);
-	void setExtraParams(const QStringList & pars);
-	void setVideoURL(const QString & url);
-	void setIconURL(const QString & url);
+	void setExtraParams(const QStringList &pars);
+	void setVideoURL(const QString &url);
+	void setIconURL(const QString &url);
 	void setPlayed(bool played);
 	void setPosition(int position);
 	void setShufflePosition(int position);
@@ -72,12 +79,11 @@ public:
 	QList<QStandardItem *> items();
 
 protected:
-	QStandardItem * col_num;
-	QStandardItem * col_duration;
-	QStandardItem * col_filename;
-	QStandardItem * col_shuffle;
+	QStandardItem *col_num;
+	QStandardItem *col_duration;
+	QStandardItem *col_filename;
+	QStandardItem *col_shuffle;
 };
-
 
 class QTableView;
 class QStandardItemModel;
@@ -99,13 +105,23 @@ class Playlist : public QWidget
 	Q_OBJECT
 
 public:
-	enum AutoGetInfo { NoGetInfo = 0, GetInfo = 1, UserDefined = 2 };
-	enum M3UFormat { M3U = 0, M3U8 = 1, DetectFormat = 2 };
+	enum AutoGetInfo
+	{
+		NoGetInfo = 0,
+		GetInfo = 1,
+		UserDefined = 2
+	};
+	enum M3UFormat
+	{
+		M3U = 0,
+		M3U8 = 1,
+		DetectFormat = 2
+	};
 
-	Playlist(QWidget * parent = 0, Qt::WindowFlags f = Qt::Window );
+	Playlist(QWidget *parent = 0, Qt::WindowFlags f = Qt::Window);
 	~Playlist();
 
-	void setConfigPath(const QString & config_path);
+	void setConfigPath(const QString &config_path);
 
 	void clear();
 	void list();
@@ -115,8 +131,8 @@ public:
 
 	bool isModified() { return modified; };
 
-	PLItem * itemData(int row);
-	PLItem * itemFromProxy(int row);
+	PLItem *itemData(int row);
+	PLItem *itemFromProxy(int row);
 	bool existsItem(int row);
 
 	/*
@@ -125,7 +141,7 @@ public:
 
 public slots:
 	void addItem(QString filename, QString name, double duration, QStringList params = QStringList(),
-                 QString video_url = QString(), QString icon_url = QString(), int shuffle_pos = 0);
+				 QString video_url = QString(), QString icon_url = QString(), int shuffle_pos = 0);
 
 	// Start playing, from item 0 if shuffle is off, or from
 	// a random item otherwise
@@ -167,11 +183,11 @@ public slots:
 	void load();
 
 	bool saveCurrentPlaylist();
-	bool save(const QString & filename = QString());
+	bool save(const QString &filename = QString());
 
 #ifdef PLAYLIST_DOWNLOAD
 	void openUrl();
-	void openUrl(const QString & url);
+	void openUrl(const QString &url);
 #endif
 
 	void load_m3u(QString file, M3UFormat format = DetectFormat);
@@ -180,8 +196,8 @@ public slots:
 	void load_pls(QString file);
 	bool save_pls(QString file);
 
-	void loadXSPF(const QString & filename);
-	bool saveXSPF(const QString & filename);
+	void loadXSPF(const QString &filename);
+	bool saveXSPF(const QString &filename);
 
 #ifdef YT_PLAYLIST_SUPPORT
 	void loadYoutubeList(QList<itemMap> list);
@@ -189,7 +205,7 @@ public slots:
 
 	void setModified(bool);
 
-	void setFilter(const QString & filter);
+	void setFilter(const QString &filter);
 
 	void shuffle(bool enable);
 
@@ -235,24 +251,24 @@ public:
 #endif
 
 #ifdef YT_PLAYLIST_SUPPORT
-	static bool isYTPlaylist(const QString & url);
+	static bool isYTPlaylist(const QString &url);
 #endif
 
-/*
-public:
-	MyAction * playPrevAct() { return prevAct; };
-	MyAction * playNextAct() { return nextAct; };
-*/
+	/*
+	public:
+		MyAction * playPrevAct() { return prevAct; };
+		MyAction * playNextAct() { return nextAct; };
+	*/
 
 signals:
-	void requestToPlayFile(const QString & filename, int seek = -1);
-	void requestToPlayStream(const QString & filename, QStringList params = QStringList());
+	void requestToPlayFile(const QString &filename, int seek = -1);
+	void requestToPlayStream(const QString &filename, QStringList params = QStringList());
 
 	void requestToAddCurrentFile();
 	void playlistEnded();
 	void visibilityChanged(bool visible);
 	void modifiedChanged(bool);
-	void windowTitleChanged(const QString & title);
+	void windowTitleChanged(const QString &title);
 	void pause();
 
 protected:
@@ -266,11 +282,14 @@ protected:
 
 	void updateWindowTitle();
 
+	// Appends a play report (CSV) named after the playlist
+	void writePlayLogCSV(const QString &playlist_file);
+
 protected slots:
 	void playCurrent();
-	void itemActivated(const QModelIndex & index );
+	void itemActivated(const QModelIndex &index);
 	void headerClicked(int index);
-	void showPopup(const QPoint & pos);
+	void showPopup(const QPoint &pos);
 	void upItem();
 	void downItem();
 	void editCurrentItem();
@@ -319,96 +338,97 @@ protected:
 
 protected:
 	void retranslateStrings();
-	virtual void changeEvent ( QEvent * event ) ;
-	virtual void dragEnterEvent( QDragEnterEvent * ) ;
-	virtual void dropEvent ( QDropEvent * );
-	virtual void hideEvent ( QHideEvent * );
-	virtual void showEvent ( QShowEvent * );
-	virtual void closeEvent( QCloseEvent * e );
+	virtual void changeEvent(QEvent *event);
+	virtual void dragEnterEvent(QDragEnterEvent *);
+	virtual void dropEvent(QDropEvent *);
+	virtual void hideEvent(QHideEvent *);
+	virtual void showEvent(QShowEvent *);
+	virtual void closeEvent(QCloseEvent *e);
 
 protected:
 	QString playlist_path;
 	QString playlist_filename;
 	QString latest_dir;
 
-	QMenu * file_menu;
-	QMenu * add_menu;
-	QMenu * remove_menu;
-	QMenu * popup;
+	QMenu *file_menu;
+	QMenu *add_menu;
+	QMenu *remove_menu;
+	QMenu *popup;
 
-	QTableView * listView;
-	QStandardItemModel * table;
-	QSortFilterProxyModel * proxy;
+	QTableView *listView;
+	QStandardItemModel *table;
+	QSortFilterProxyModel *proxy;
 
-	QToolBar * toolbar;
+	QToolBar *toolbar;
 #ifdef PLAYLIST_DOUBLE_TOOLBAR
-	QToolBar * toolbar2;
+	QToolBar *toolbar2;
 #endif
 
-	QToolButton * file_button;
-	QToolButton * add_button;
-	QToolButton * remove_button;
+	QToolButton *file_button;
+	QToolButton *add_button;
+	QToolButton *remove_button;
 
-	MyLineEdit * filter_edit;
+	MyLineEdit *filter_edit;
 
-	MyAction * openAct;
+	MyAction *openAct;
 #ifdef PLAYLIST_DOWNLOAD
-	MyAction * openUrlAct;
+	MyAction *openUrlAct;
 #endif
-	MyAction * saveAct;
-	MyAction * saveAsAct;
-	MyAction * playAct;
-	MyAction * pauseAct;
-	MyAction * prevAct;
-	MyAction * nextAct;
-	MyAction * repeatAct;
-	MyAction * shuffleAct;
-	MyAction * showSearchAct;
+	MyAction *saveAct;
+	MyAction *saveAsAct;
+	MyAction *playAct;
+	MyAction *pauseAct;
+	MyAction *prevAct;
+	MyAction *nextAct;
+	MyAction *repeatAct;
+	MyAction *shuffleAct;
+	MyAction *showSearchAct;
 
-	MyAction * moveUpAct;
-	MyAction * moveDownAct;
-	MyAction * editAct;
+	MyAction *moveUpAct;
+	MyAction *moveDownAct;
+	MyAction *editAct;
 
-	MyAction * addCurrentAct;
-	MyAction * addFilesAct;
-	MyAction * addDirectoryAct;
-	MyAction * addUrlsAct;
+	MyAction *addCurrentAct;
+	MyAction *addFilesAct;
+	MyAction *addDirectoryAct;
+	MyAction *addUrlsAct;
 
-	MyAction * removeSelectedAct;
-	MyAction * removeAllAct;
+	MyAction *removeSelectedAct;
+	MyAction *removeAllAct;
 
 #ifdef PLAYLIST_DELETE_FROM_DISK
-	MyAction * deleteSelectedFileFromDiskAct;
+	MyAction *deleteSelectedFileFromDiskAct;
 #endif
 
-	MyAction * copyURLAct;
-	MyAction * openFolderAct;
+	MyAction *copyURLAct;
+	MyAction *openFolderAct;
 
 #ifdef CHROMECAST_SUPPORT
-	MyAction * playOnChromecastAct;
+	MyAction *playOnChromecastAct;
 #else
-	MyAction * openURLInWebAct;
+	MyAction *openURLInWebAct;
 #endif
 
-	MyAction * showPositionColumnAct;
-	MyAction * showNameColumnAct;
-	MyAction * showDurationColumnAct;
-	MyAction * showFilenameColumnAct;
-	MyAction * showShuffleColumnAct;
+	MyAction *showPositionColumnAct;
+	MyAction *showNameColumnAct;
+	MyAction *showDurationColumnAct;
+	MyAction *showFilenameColumnAct;
+	MyAction *showShuffleColumnAct;
 
-	QSettings * set;
+	QSettings *set;
 
 #ifdef PLAYLIST_DOWNLOAD
-	LoadPage * downloader;
-	URLHistory * history_urls;
-	QMovie * animation;
-	QAction * loading_label_action;
+	LoadPage *downloader;
+	URLHistory *history_urls;
+	QMovie *animation;
+	QAction *loading_label_action;
 #endif
 
 #ifdef DELAYED_PLAY
-	QTimer * play_later_timer;
+	QTimer *play_later_timer;
 	qint64 last_timestamp;
-	struct {
+	struct
+	{
 		QString filename;
 		QStringList params;
 		int seek;
@@ -417,9 +437,9 @@ protected:
 
 private:
 	bool modified;
-	QTimer * save_timer;
+	QTimer *save_timer;
 
-	//Preferences
+	// Preferences
 	bool recursive_add_directory;
 	bool automatically_get_info;
 	bool save_playlist_in_config;

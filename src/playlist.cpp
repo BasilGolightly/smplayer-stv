@@ -1,19 +1,19 @@
 /*  smplayer, GUI front-end for mplayer.
-    Copyright (C) 2006-2026 Ricardo Villalba <ricardo@smplayer.info>
+	Copyright (C) 2006-2026 Ricardo Villalba <ricardo@smplayer.info>
 
-    This program is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
+	This program is free software; you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation; either version 2 of the License, or
+	(at your option) any later version.
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+	You should have received a copy of the GNU General Public License
+	along with this program; if not, write to the Free Software
+	Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 #include "playlist.h"
@@ -101,21 +101,25 @@
 #define COL_SHUFFLE 4
 
 #if USE_ITEM_DELEGATE
-class PlaylistDelegate : public QStyledItemDelegate {
+class PlaylistDelegate : public QStyledItemDelegate
+{
 public:
-	PlaylistDelegate(QObject * parent = 0) : QStyledItemDelegate(parent) {};
-	virtual void paint(QPainter * painter, const QStyleOptionViewItem & option, const QModelIndex & index) const {
+	PlaylistDelegate(QObject *parent = 0) : QStyledItemDelegate(parent) {};
+	virtual void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const
+	{
 		QStyleOptionViewItem opt = option;
 		initStyleOption(&opt, index);
-		if (index.column() == COL_NAME) {
+		if (index.column() == COL_NAME)
+		{
 			bool played = index.data(PLItem::Role_Played).toBool();
 			bool current = index.data(PLItem::Role_Current).toBool();
-			if (current) opt.font.setBold(true);
-			else
-			if (played) opt.font.setItalic(true);
+			if (current)
+				opt.font.setBold(true);
+			else if (played)
+				opt.font.setItalic(true);
 		}
-		else
-		if (index.column() == COL_FILENAME) {
+		else if (index.column() == COL_FILENAME)
+		{
 			opt.textElideMode = Qt::ElideMiddle;
 		}
 		QStyledItemDelegate::paint(painter, opt, index);
@@ -126,12 +130,13 @@ public:
 #if QT_VERSION >= QT_VERSION_CHECK(5, 2, 0)
 #include <QCollator>
 
-class PlaylistSortProxy : public QSortFilterProxyModel {
+class PlaylistSortProxy : public QSortFilterProxyModel
+{
 public:
 	explicit PlaylistSortProxy(QObject *parent = nullptr)
 		: QSortFilterProxyModel(parent)
 	{
-		collator.setNumericMode(true);                  // ORDEN NATURAL
+		collator.setNumericMode(true); // ORDEN NATURAL
 		collator.setCaseSensitivity(Qt::CaseInsensitive);
 	}
 
@@ -149,11 +154,10 @@ private:
 };
 #endif
 
-
 /* ----------------------------------------------------------- */
 
-
-PLItem::PLItem() : QStandardItem() {
+PLItem::PLItem() : QStandardItem()
+{
 	col_num = new QStandardItem();
 	col_duration = new QStandardItem();
 	col_filename = new QStandardItem();
@@ -166,7 +170,8 @@ PLItem::PLItem() : QStandardItem() {
 	col_num->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
 }
 
-PLItem::PLItem(const QString filename, const QString name, double duration) : QStandardItem() {
+PLItem::PLItem(const QString filename, const QString name, double duration) : QStandardItem()
+{
 	col_num = new QStandardItem();
 	col_duration = new QStandardItem();
 	col_filename = new QStandardItem();
@@ -181,38 +186,46 @@ PLItem::PLItem(const QString filename, const QString name, double duration) : QS
 	col_num->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
 }
 
-PLItem::~PLItem() {
+PLItem::~PLItem()
+{
 }
 
-void PLItem::setFilename(const QString filename) {
+void PLItem::setFilename(const QString filename)
+{
 	col_filename->setText(filename);
 	col_filename->setToolTip(filename);
 	col_filename->setData(filename);
 
-	if (!filename.contains("://") && filename.count() > 50) {
+	if (!filename.contains("://") && filename.count() > 50)
+	{
 		QStringList parts = filename.split(QDir::separator());
-		//if (!parts.isEmpty() && parts[0].isEmpty()) parts[0] = "/";
-		//qDebug() << "PLItem::setFilename: parts count:" << parts.count() << "parts:" << parts;
-		if (parts.count() >= 2) {
-			QString s = parts[parts.count()-2] + QDir::separator() + parts[parts.count()-1];
-			if (parts.count() > 2) s = QString("...") + QDir::separator() + s;
+		// if (!parts.isEmpty() && parts[0].isEmpty()) parts[0] = "/";
+		// qDebug() << "PLItem::setFilename: parts count:" << parts.count() << "parts:" << parts;
+		if (parts.count() >= 2)
+		{
+			QString s = parts[parts.count() - 2] + QDir::separator() + parts[parts.count() - 1];
+			if (parts.count() > 2)
+				s = QString("...") + QDir::separator() + s;
 			col_filename->setText(s);
 		}
 	}
 }
 
-void PLItem::setName(const QString name) {
+void PLItem::setName(const QString name)
+{
 	setText(name);
 	setData(name);
 	setToolTip(name);
 }
 
-void PLItem::setDuration(double duration) {
+void PLItem::setDuration(double duration)
+{
 	col_duration->setData(duration);
 	col_duration->setText(Helper::formatTime(duration));
 }
 
-void PLItem::setPlayed(bool played) {
+void PLItem::setPlayed(bool played)
+{
 	setData(played, Role_Played);
 #if !USE_ITEM_DELEGATE
 	QFont f = font();
@@ -221,18 +234,21 @@ void PLItem::setPlayed(bool played) {
 #endif
 }
 
-void PLItem::setPosition(int position) {
-	//col_num->setText(QString("%1").arg(position, 4, 10, QChar('0')));
+void PLItem::setPosition(int position)
+{
+	// col_num->setText(QString("%1").arg(position, 4, 10, QChar('0')));
 	col_num->setText(QString::number(position));
 	col_num->setData(position);
 }
 
-void PLItem::setShufflePosition(int position) {
+void PLItem::setShufflePosition(int position)
+{
 	col_shuffle->setText(QString::number(position));
 	col_shuffle->setData(position);
 }
 
-void PLItem::setCurrent(bool b) {
+void PLItem::setCurrent(bool b)
+{
 	setData(b, Role_Current);
 #if !USE_ITEM_DELEGATE
 	QFont f = font();
@@ -242,83 +258,87 @@ void PLItem::setCurrent(bool b) {
 #endif
 }
 
-QString PLItem::filename() {
+QString PLItem::filename()
+{
 	return col_filename->data().toString();
 }
 
-QString PLItem::name() {
+QString PLItem::name()
+{
 	return text();
 }
 
-double PLItem::duration() {
+double PLItem::duration()
+{
 	return col_duration->data().toDouble();
 }
 
-bool PLItem::played() {
+bool PLItem::played()
+{
 	return data(Role_Played).toBool();
 }
 
-int PLItem::position() {
+int PLItem::position()
+{
 	return col_num->data().toInt();
 }
 
-int PLItem::shufflePosition() {
+int PLItem::shufflePosition()
+{
 	return col_shuffle->data().toInt();
 }
 
-bool PLItem::isCurrent() {
+bool PLItem::isCurrent()
+{
 	return data(Role_Current).toBool();
 }
 
-QList<QStandardItem *> PLItem::items() {
+QList<QStandardItem *> PLItem::items()
+{
 	QList<QStandardItem *> l;
 	l << col_num << this << col_duration << col_filename << col_shuffle;
 	return l;
 }
 
-void PLItem::setExtraParams(const QStringList & pars) {
+void PLItem::setExtraParams(const QStringList &pars)
+{
 	setData(pars, Role_Params);
 }
 
-QStringList PLItem::extraParams() {
+QStringList PLItem::extraParams()
+{
 	return data(Role_Params).toStringList();
 }
 
-void PLItem::setVideoURL(const QString & url) {
+void PLItem::setVideoURL(const QString &url)
+{
 	setData(url, Role_Video_URL);
 }
 
-QString PLItem::videoURL() {
+QString PLItem::videoURL()
+{
 	return data(Role_Video_URL).toString();
 }
 
-void PLItem::setIconURL(const QString & url) {
+void PLItem::setIconURL(const QString &url)
+{
 	setData(url, Role_Icon_URL);
 }
 
-QString PLItem::iconURL() {
+QString PLItem::iconURL()
+{
 	return data(Role_Icon_URL).toString();
 }
 
 /* ----------------------------------------------------------- */
 
-
-Playlist::Playlist(QWidget * parent, Qt::WindowFlags f)
-	: QWidget(parent,f)
-	, set(0)
-	, modified(false)
-	, recursive_add_directory(false)
-	, automatically_get_info(false)
-	, save_playlist_in_config(true)
-	, play_files_from_start(true)
-	, row_spacing(-1) // Default height
-	, start_play_on_load(true)
-	, automatically_play_next(true)
-	, ignore_player_errors(false)
-	, change_name(true)
-	, save_dirs(true)
+Playlist::Playlist(QWidget *parent, Qt::WindowFlags f)
+	: QWidget(parent, f), set(0), modified(false), recursive_add_directory(false), automatically_get_info(false), save_playlist_in_config(true), play_files_from_start(true), row_spacing(-1) // Default height
+	  ,
+	  start_play_on_load(true), automatically_play_next(true), ignore_player_errors(false), change_name(true), save_dirs(true)
 #ifdef PLAYLIST_DELETE_FROM_DISK
-	, allow_delete_from_disk(false)
+	  ,
+	  allow_delete_from_disk(false)
 #endif
 {
 	playlist_path = "";
@@ -349,13 +369,16 @@ Playlist::Playlist(QWidget * parent, Qt::WindowFlags f)
 	retranslateStrings();
 
 	// FIXME: check if this is really necessary
-	if (isWindow()) { // No dockable
-		setSizePolicy( QSizePolicy::Minimum, QSizePolicy::Expanding );
+	if (isWindow())
+	{ // No dockable
+		setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Expanding);
 		adjustSize();
-	} else {
-		//setSizePolicy( QSizePolicy::Maximum, QSizePolicy::Expanding );
-		//setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Preferred );
-		setSizePolicy( QSizePolicy::Preferred, QSizePolicy::Preferred );
+	}
+	else
+	{
+		// setSizePolicy( QSizePolicy::Maximum, QSizePolicy::Expanding );
+		// setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Preferred );
+		setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
 	}
 
 	setAcceptDrops(true);
@@ -367,12 +390,12 @@ Playlist::Playlist(QWidget * parent, Qt::WindowFlags f)
 	qsrand(now.msec());
 #endif
 
-	//loadSettings();
+	// loadSettings();
 
 	// Save config every 5 minutes.
 	save_timer = new QTimer(this);
-	connect( save_timer, SIGNAL(timeout()), this, SLOT(maybeSaveSettings()) );
-	save_timer->start( 5 * 60000 );
+	connect(save_timer, SIGNAL(timeout()), this, SLOT(maybeSaveSettings()));
+	save_timer->start(5 * 60000);
 
 #ifdef PLAYLIST_DOWNLOAD
 	downloader = new LoadPage(new QNetworkAccessManager(this), this);
@@ -394,25 +417,30 @@ Playlist::Playlist(QWidget * parent, Qt::WindowFlags f)
 #endif
 }
 
-Playlist::~Playlist() {
+Playlist::~Playlist()
+{
 	savePosition();
 	saveSettings();
-	if (set) delete set;
+	if (set)
+		delete set;
 
 #ifdef PLAYLIST_DOWNLOAD
 	delete history_urls;
 #endif
 }
 
-void Playlist::setConfigPath(const QString & config_path) {
+void Playlist::setConfigPath(const QString &config_path)
+{
 	qDebug() << "Playlist::setConfigPath:" << config_path;
 
-	if (set) {
+	if (set)
+	{
 		delete set;
 		set = 0;
 	}
 
-	if (!config_path.isEmpty()) {
+	if (!config_path.isEmpty())
+	{
 		QString inifile = config_path + "/playlist.ini";
 		qDebug() << "Playlist::setConfigPath: ini file:" << inifile;
 		set = new QSettings(inifile, QSettings::IniFormat);
@@ -420,17 +448,22 @@ void Playlist::setConfigPath(const QString & config_path) {
 	}
 }
 
-void Playlist::updateWindowTitle() {
+void Playlist::updateWindowTitle()
+{
 	QString title;
 
 	title = playlist_filename;
-	if (title.isEmpty()) title = tr("Untitled playlist");
-	if (modified) title += " (*)";
+	if (title.isEmpty())
+		title = tr("Untitled playlist");
+	if (modified)
+		title += " (*)";
 
-	if (automatically_get_info) {
+	if (automatically_get_info)
+	{
 		int total_duration = 0;
-		for (int n = 0; n < count(); n++) {
-			PLItem * i = itemData(n);
+		for (int n = 0; n < count(); n++)
+		{
+			PLItem *i = itemData(n);
 			total_duration += i->duration();
 		}
 		title += " [" + Helper::formatTime(total_duration) + "]";
@@ -442,12 +475,14 @@ void Playlist::updateWindowTitle() {
 	emit windowTitleChanged(title);
 }
 
-void Playlist::setPlaylistFilename(const QString & f) {
+void Playlist::setPlaylistFilename(const QString &f)
+{
 	playlist_filename = f;
 	updateWindowTitle();
 }
 
-void Playlist::setModified(bool mod) {
+void Playlist::setModified(bool mod)
+{
 	qDebug("Playlist::setModified: %d", mod);
 
 	modified = mod;
@@ -455,10 +490,11 @@ void Playlist::setModified(bool mod) {
 	updateWindowTitle();
 }
 
-void Playlist::createTable() {
+void Playlist::createTable()
+{
 	table = new QStandardItemModel(this);
 	table->setColumnCount(COL_SHUFFLE + 1);
-	//table->setSortRole(Qt::UserRole + 1);
+	// table->setSortRole(Qt::UserRole + 1);
 
 #if QT_VERSION >= QT_VERSION_CHECK(5, 2, 0)
 	proxy = new PlaylistSortProxy(this);
@@ -471,7 +507,7 @@ void Playlist::createTable() {
 	proxy->setFilterKeyColumn(-1); // All columns
 
 #if USE_ITEM_DELEGATE
-	PlaylistDelegate * pl_delegate = new PlaylistDelegate(this);
+	PlaylistDelegate *pl_delegate = new PlaylistDelegate(this);
 #endif
 
 	listView = new QTableView(this);
@@ -479,14 +515,14 @@ void Playlist::createTable() {
 
 #if USE_ITEM_DELEGATE
 	listView->setItemDelegateForColumn(COL_NAME, pl_delegate);
-	//listView->setItemDelegateForColumn(COL_FILENAME, pl_delegate);
+	// listView->setItemDelegateForColumn(COL_FILENAME, pl_delegate);
 #endif
 
 	listView->setObjectName("playlist_table");
-	listView->setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Expanding );
+	listView->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 	listView->setSelectionBehavior(QAbstractItemView::SelectRows);
 	listView->setSelectionMode(QAbstractItemView::ExtendedSelection);
-	listView->setContextMenuPolicy( Qt::CustomContextMenu );
+	listView->setContextMenuPolicy(Qt::CustomContextMenu);
 	listView->setShowGrid(false);
 	listView->setSortingEnabled(true);
 	listView->setWordWrap(false);
@@ -514,7 +550,7 @@ void Playlist::createTable() {
 	listView->horizontalHeader()->setResizeMode(COL_TIME, QHeaderView::ResizeToContents);
 	listView->horizontalHeader()->setResizeMode(COL_PLAY, QHeaderView::ResizeToContents);
 	*/
-	//listView->setIconSize( Images::icon("ok").size() );
+	// listView->setIconSize( Images::icon("ok").size() );
 
 #if DRAG_ITEMS
 	listView->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -525,96 +561,97 @@ void Playlist::createTable() {
 #endif
 
 	connect(listView, SIGNAL(activated(const QModelIndex &)),
-            this, SLOT(itemActivated(const QModelIndex &)) );
+			this, SLOT(itemActivated(const QModelIndex &)));
 
 	connect(listView->horizontalHeader(), SIGNAL(sectionClicked(int)),
-            this, SLOT(headerClicked(int)));
+			this, SLOT(headerClicked(int)));
 
 	setFilenameColumnVisible(false);
 	setShuffleColumnVisible(false);
 }
 
-void Playlist::createActions() {
+void Playlist::createActions()
+{
 	openAct = new MyAction(this, "pl_open", false);
-	connect( openAct, SIGNAL(triggered()), this, SLOT(load()) );
+	connect(openAct, SIGNAL(triggered()), this, SLOT(load()));
 
 #ifdef PLAYLIST_DOWNLOAD
 	openUrlAct = new MyAction(this, "pl_open_url", false);
-	connect( openUrlAct, SIGNAL(triggered()), this, SLOT(openUrl()) );
+	connect(openUrlAct, SIGNAL(triggered()), this, SLOT(openUrl()));
 #endif
 
 	saveAct = new MyAction(this, "pl_save", false);
-	connect( saveAct, SIGNAL(triggered()), this, SLOT(saveCurrentPlaylist()) );
+	connect(saveAct, SIGNAL(triggered()), this, SLOT(saveCurrentPlaylist()));
 
 	saveAsAct = new MyAction(this, "pl_save_as", false);
-	connect( saveAsAct, SIGNAL(triggered()), this, SLOT(save()) );
+	connect(saveAsAct, SIGNAL(triggered()), this, SLOT(save()));
 
 	playAct = new MyAction(this, "pl_play", false);
-	connect( playAct, SIGNAL(triggered()), this, SLOT(playCurrent()) );
+	connect(playAct, SIGNAL(triggered()), this, SLOT(playCurrent()));
 
 	pauseAct = new MyAction(this, "pl_pause", false);
-	connect( pauseAct, SIGNAL(triggered()), this, SIGNAL(pause()) );
+	connect(pauseAct, SIGNAL(triggered()), this, SIGNAL(pause()));
 
 	nextAct = new MyAction(Qt::Key_N /*Qt::Key_Greater*/, this, "pl_next", false);
-	connect( nextAct, SIGNAL(triggered()), this, SLOT(playNext()) );
+	connect(nextAct, SIGNAL(triggered()), this, SLOT(playNext()));
 
 	prevAct = new MyAction(Qt::Key_P /*Qt::Key_Less*/, this, "pl_prev", false);
-	connect( prevAct, SIGNAL(triggered()), this, SLOT(playPrev()) );
+	connect(prevAct, SIGNAL(triggered()), this, SLOT(playPrev()));
 
 	moveUpAct = new MyAction(this, "pl_move_up", false);
-	connect( moveUpAct, SIGNAL(triggered()), this, SLOT(upItem()) );
+	connect(moveUpAct, SIGNAL(triggered()), this, SLOT(upItem()));
 
 	moveDownAct = new MyAction(this, "pl_move_down", false);
-	connect( moveDownAct, SIGNAL(triggered()), this, SLOT(downItem()) );
+	connect(moveDownAct, SIGNAL(triggered()), this, SLOT(downItem()));
 
 	repeatAct = new MyAction(this, "pl_repeat", false);
 	repeatAct->setCheckable(true);
 
 	shuffleAct = new MyAction(this, "pl_shuffle", false);
 	shuffleAct->setCheckable(true);
-	connect( shuffleAct, SIGNAL(toggled(bool)), this, SLOT(shuffle(bool)) );
+	connect(shuffleAct, SIGNAL(toggled(bool)), this, SLOT(shuffle(bool)));
 
 	// Add actions
 	addCurrentAct = new MyAction(this, "pl_add_current", false);
-	connect( addCurrentAct, SIGNAL(triggered()), this, SLOT(addCurrentFile()) );
+	connect(addCurrentAct, SIGNAL(triggered()), this, SLOT(addCurrentFile()));
 
 	addFilesAct = new MyAction(this, "pl_add_files", false);
-	connect( addFilesAct, SIGNAL(triggered()), this, SLOT(addFiles()) );
+	connect(addFilesAct, SIGNAL(triggered()), this, SLOT(addFiles()));
 
 	addDirectoryAct = new MyAction(this, "pl_add_directory", false);
-	connect( addDirectoryAct, SIGNAL(triggered()), this, SLOT(addDirectory()) );
+	connect(addDirectoryAct, SIGNAL(triggered()), this, SLOT(addDirectory()));
 
 	addUrlsAct = new MyAction(this, "pl_add_urls", false);
-	connect( addUrlsAct, SIGNAL(triggered()), this, SLOT(addUrls()) );
+	connect(addUrlsAct, SIGNAL(triggered()), this, SLOT(addUrls()));
 
 	// Remove actions
 	removeSelectedAct = new MyAction(this, "pl_remove_selected", false);
-	connect( removeSelectedAct, SIGNAL(triggered()), this, SLOT(removeSelected()) );
+	connect(removeSelectedAct, SIGNAL(triggered()), this, SLOT(removeSelected()));
 
 	removeAllAct = new MyAction(this, "pl_remove_all", false);
-	connect( removeAllAct, SIGNAL(triggered()), this, SLOT(removeAll()) );
+	connect(removeAllAct, SIGNAL(triggered()), this, SLOT(removeAll()));
 
 	// Edit
 	editAct = new MyAction(this, "pl_edit", false);
-	connect( editAct, SIGNAL(triggered()), this, SLOT(editCurrentItem()) );
+	connect(editAct, SIGNAL(triggered()), this, SLOT(editCurrentItem()));
 
 #ifdef PLAYLIST_DELETE_FROM_DISK
 	deleteSelectedFileFromDiskAct = new MyAction(this, "pl_delete_from_disk");
-	connect( deleteSelectedFileFromDiskAct, SIGNAL(triggered()), this, SLOT(deleteSelectedFileFromDisk()));
+	connect(deleteSelectedFileFromDiskAct, SIGNAL(triggered()), this, SLOT(deleteSelectedFileFromDisk()));
 #endif
 
 	copyURLAct = new MyAction(this, "pl_copy_url");
-	connect( copyURLAct, SIGNAL(triggered()), this, SLOT(copyURL()));
+	connect(copyURLAct, SIGNAL(triggered()), this, SLOT(copyURL()));
 
 	openFolderAct = new MyAction(this, "pl_open_folder");
-	connect( openFolderAct, SIGNAL(triggered()), this, SLOT(openFolder()));
+	connect(openFolderAct, SIGNAL(triggered()), this, SLOT(openFolder()));
 
 #ifdef CHROMECAST_SUPPORT
 	playOnChromecastAct = new MyAction(this, "pl_chromecast");
-	connect( playOnChromecastAct, SIGNAL(triggered()), this, SLOT(playOnChromecast()));
+	connect(playOnChromecastAct, SIGNAL(triggered()), this, SLOT(playOnChromecast()));
 #else
 	openURLInWebAct = new MyAction(this, "pl_url_in_web");
-	connect( openURLInWebAct, SIGNAL(triggered()), this, SLOT(openURLInWeb()));
+	connect(openURLInWebAct, SIGNAL(triggered()), this, SLOT(openURLInWeb()));
 #endif
 
 	showSearchAct = new MyAction(this, "pl_show_search", false);
@@ -642,24 +679,25 @@ void Playlist::createActions() {
 	connect(showShuffleColumnAct, SIGNAL(toggled(bool)), this, SLOT(setShuffleColumnVisible(bool)));
 }
 
-void Playlist::createToolbar() {
+void Playlist::createToolbar()
+{
 	toolbar = new QToolBar(this);
-	toolbar->setSizePolicy( QSizePolicy::Minimum, QSizePolicy::Minimum );
-	//toolbar->setIconSize(QSize(48,48));
+	toolbar->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+	// toolbar->setIconSize(QSize(48,48));
 
 #ifdef PLAYLIST_DOUBLE_TOOLBAR
 	toolbar2 = new QToolBar(this);
-	toolbar2->setSizePolicy( QSizePolicy::Minimum, QSizePolicy::Minimum );
+	toolbar2->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 #endif
 
-/*
-	toolbar->addAction(openAct);
-#ifdef PLAYLIST_DOWNLOAD
-	toolbar->addAction(openUrlAct);
-#endif
-	toolbar->addAction(saveAct);;
-	toolbar->addSeparator();
-*/
+	/*
+		toolbar->addAction(openAct);
+	#ifdef PLAYLIST_DOWNLOAD
+		toolbar->addAction(openUrlAct);
+	#endif
+		toolbar->addAction(saveAct);;
+		toolbar->addSeparator();
+	*/
 
 	file_menu = new QMenu(this);
 	file_menu->addAction(openAct);
@@ -673,27 +711,26 @@ void Playlist::createToolbar() {
 	file_button->setMenu(file_menu);
 	file_button->setPopupMode(QToolButton::InstantPopup);
 
-	add_menu = new QMenu( this );
+	add_menu = new QMenu(this);
 	add_menu->addAction(addCurrentAct);
-	add_menu->addAction(addFilesAct );
+	add_menu->addAction(addFilesAct);
 	add_menu->addAction(addDirectoryAct);
 	add_menu->addAction(addUrlsAct);
 
-	add_button = new QToolButton( this );
-	add_button->setMenu( add_menu );
+	add_button = new QToolButton(this);
+	add_button->setMenu(add_menu);
 	add_button->setPopupMode(QToolButton::InstantPopup);
 
-	remove_menu = new QMenu( this );
+	remove_menu = new QMenu(this);
 	remove_menu->addAction(removeSelectedAct);
 	remove_menu->addAction(removeAllAct);
 
-	remove_button = new QToolButton( this );
-	remove_button->setMenu( remove_menu );
+	remove_button = new QToolButton(this);
+	remove_button->setMenu(remove_menu);
 	remove_button->setPopupMode(QToolButton::InstantPopup);
 
-
 #ifdef PLAYLIST_DOWNLOAD
-	QLabel * loading_label = new QLabel(this);
+	QLabel *loading_label = new QLabel(this);
 	animation = new QMovie();
 	animation->setFileName(Images::file("pl_loading.gif"));
 	loading_label->setMovie(animation);
@@ -716,9 +753,9 @@ void Playlist::createToolbar() {
 	toolbar2->addAction(shuffleAct);
 	toolbar2->addSeparator();
 	toolbar2->addWidget(filter_edit);
-	#ifdef PLAYLIST_DOWNLOAD
+#ifdef PLAYLIST_DOWNLOAD
 	loading_label_action = toolbar2->addWidget(loading_label);
-	#endif
+#endif
 #else
 	toolbar->addSeparator();
 	toolbar->addAction(repeatAct);
@@ -728,10 +765,10 @@ void Playlist::createToolbar() {
 	toolbar->addAction(moveDownAct);
 	toolbar->addSeparator();
 	toolbar->addAction(showSearchAct);
-	// toolbar->addWidget(filter_edit);
-	#ifdef PLAYLIST_DOWNLOAD
+// toolbar->addWidget(filter_edit);
+#ifdef PLAYLIST_DOWNLOAD
 	loading_label_action = toolbar->addWidget(loading_label);
-	#endif
+#endif
 #endif
 
 #ifdef PLAYLIST_DOWNLOAD
@@ -760,59 +797,60 @@ void Playlist::createToolbar() {
 	popup->addAction(showFilenameColumnAct);
 	popup->addAction(showShuffleColumnAct);
 
-	connect( listView, SIGNAL(customContextMenuRequested(const QPoint &)),
-             this, SLOT(showPopup(const QPoint &)) );
+	connect(listView, SIGNAL(customContextMenuRequested(const QPoint &)),
+			this, SLOT(showPopup(const QPoint &)));
 }
 
-void Playlist::retranslateStrings() {
-	table->setHorizontalHeaderLabels(QStringList() << " " << tr("Name") << tr("Length") << tr("Filename / URL") << tr("Shuffle order") );
+void Playlist::retranslateStrings()
+{
+	table->setHorizontalHeaderLabels(QStringList() << " " << tr("Name") << tr("Length") << tr("Filename / URL") << tr("Shuffle order"));
 
-	openAct->change( Images::icon("open"), tr("&Load...") );
+	openAct->change(Images::icon("open"), tr("&Load..."));
 #ifdef PLAYLIST_DOWNLOAD
-	openUrlAct->change( Images::icon("url"), tr("Load playlist from &URL...") );
+	openUrlAct->change(Images::icon("url"), tr("Load playlist from &URL..."));
 	openUrlAct->setToolTip(tr("Download playlist from URL"));
 #endif
-	saveAct->change( Images::icon("save"), tr("&Save") );
-	saveAsAct->change( Images::icon("save"), tr("Save &as...") );
+	saveAct->change(Images::icon("save"), tr("&Save"));
+	saveAsAct->change(Images::icon("save"), tr("Save &as..."));
 
-	playAct->change( tr("&Play") );
-	pauseAct->change( tr("Pau&se") );
+	playAct->change(tr("&Play"));
+	pauseAct->change(tr("Pau&se"));
 
-	nextAct->change( tr("&Next") );
-	prevAct->change( tr("Pre&vious") );
+	nextAct->change(tr("&Next"));
+	prevAct->change(tr("Pre&vious"));
 
-	playAct->setIcon( Images::icon("play") );
-	pauseAct->setIcon( Images::icon("pause") );
-	nextAct->setIcon( Images::icon("next") );
-	prevAct->setIcon( Images::icon("previous") );
+	playAct->setIcon(Images::icon("play"));
+	pauseAct->setIcon(Images::icon("pause"));
+	nextAct->setIcon(Images::icon("next"));
+	prevAct->setIcon(Images::icon("previous"));
 
-	moveUpAct->change( Images::icon("up"), tr("Move &up") );
-	moveDownAct->change( Images::icon("down"), tr("Move &down") );
+	moveUpAct->change(Images::icon("up"), tr("Move &up"));
+	moveDownAct->change(Images::icon("down"), tr("Move &down"));
 
-	repeatAct->change( Images::icon("repeat"), tr("&Repeat") );
-	shuffleAct->change( Images::icon("shuffle"), tr("S&huffle") );
+	repeatAct->change(Images::icon("repeat"), tr("&Repeat"));
+	shuffleAct->change(Images::icon("shuffle"), tr("S&huffle"));
 
 	// Add actions
-	addCurrentAct->change( tr("Add &current file") );
-	addFilesAct->change( tr("Add &file(s)") );
-	addDirectoryAct->change( tr("Add &directory") );
-	addUrlsAct->change( tr("Add &URL(s)") );
+	addCurrentAct->change(tr("Add &current file"));
+	addFilesAct->change(tr("Add &file(s)"));
+	addDirectoryAct->change(tr("Add &directory"));
+	addUrlsAct->change(tr("Add &URL(s)"));
 
 	// Remove actions
-	removeSelectedAct->change( Images::icon("delete"), tr("Remove &selected") );
-	removeAllAct->change( tr("Remove &all") );
+	removeSelectedAct->change(Images::icon("delete"), tr("Remove &selected"));
+	removeAllAct->change(tr("Remove &all"));
 
 #ifdef PLAYLIST_DELETE_FROM_DISK
-	deleteSelectedFileFromDiskAct->change( tr("&Delete file from disk") );
+	deleteSelectedFileFromDiskAct->change(tr("&Delete file from disk"));
 #endif
 
-	copyURLAct->change( Images::icon("copy"), tr("&Copy file path to clipboard") );
-	openFolderAct->change( Images::icon("openfolder"), tr("&Open source folder") );
+	copyURLAct->change(Images::icon("copy"), tr("&Copy file path to clipboard"));
+	openFolderAct->change(Images::icon("openfolder"), tr("&Open source folder"));
 
 #ifdef CHROMECAST_SUPPORT
-	playOnChromecastAct->change( Images::icon("chromecast"), tr("Play on Chromec&ast") );
+	playOnChromecastAct->change(Images::icon("chromecast"), tr("Play on Chromec&ast"));
 #else
-	openURLInWebAct->change( tr("Open stream in &a web browser") );
+	openURLInWebAct->change(tr("Open stream in &a web browser"));
 #endif
 
 	showSearchAct->change(Images::icon("find"), tr("Search"));
@@ -824,15 +862,15 @@ void Playlist::retranslateStrings() {
 	showShuffleColumnAct->change(tr("Show shuffle column"));
 
 	// Edit
-	editAct->change( tr("&Edit") );
+	editAct->change(tr("&Edit"));
 
 	// Tool buttons
 	file_button->setIcon(Images::icon("open")); // FIXME: change icon
 	file_button->setToolTip(tr("Load/Save"));
-	add_button->setIcon( Images::icon("plus") );
-	add_button->setToolTip( tr("Add...") );
-	remove_button->setIcon( Images::icon("minus") );
-	remove_button->setToolTip( tr("Remove...") );
+	add_button->setIcon(Images::icon("plus"));
+	add_button->setToolTip(tr("Add..."));
+	remove_button->setIcon(Images::icon("minus"));
+	remove_button->setToolTip(tr("Remove..."));
 
 	// Filter edit
 #if QT_VERSION >= 0x040700
@@ -840,68 +878,80 @@ void Playlist::retranslateStrings() {
 #endif
 
 	// Icon
-	setWindowIcon( Images::icon("logo", 64) );
-	//setWindowTitle( tr( "SMPlayer - Playlist" ) );
+	setWindowIcon(Images::icon("logo", 64));
+	// setWindowTitle( tr( "SMPlayer - Playlist" ) );
 }
 
-void Playlist::list() {
+void Playlist::list()
+{
 	qDebug("Playlist::list");
 
-	for (int n = 0; n < count(); n++) {
-		PLItem * i = itemData(n);
+	for (int n = 0; n < count(); n++)
+	{
+		PLItem *i = itemData(n);
 		qDebug() << "Playlist::list: filename:" << i->filename() << "name:" << i->name() << "duration:" << i->duration();
 	}
 }
 
-void Playlist::setFilter(const QString & filter) {
+void Playlist::setFilter(const QString &filter)
+{
 	proxy->setFilterWildcard(filter.trimmed());
 }
 
-void Playlist::filterEditChanged(const QString & text) {
+void Playlist::filterEditChanged(const QString &text)
+{
 	qDebug() << "Playlist::filterEditChanged:" << text;
 	setFilter(text);
 
-	if (text.isEmpty()) {
+	if (text.isEmpty())
+	{
 		qApp->processEvents();
 		listView->scrollTo(listView->currentIndex(), QAbstractItemView::PositionAtCenter);
 	}
 }
 
-void Playlist::setCurrentItem(int current) {
+void Playlist::setCurrentItem(int current)
+{
 	QModelIndex index = proxy->index(current, 0);
 	QModelIndex s_index = proxy->mapToSource(index);
 
-	//qDebug() << "Playlist::setCurrentItem: index:" << index.row() << "s_index:" << s_index.row();
+	// qDebug() << "Playlist::setCurrentItem: index:" << index.row() << "s_index:" << s_index.row();
 
 	int s_current = s_index.row();
 
-	PLItem * item = 0;
-	for (int n = 0; n < count(); n++) {
+	PLItem *item = 0;
+	for (int n = 0; n < count(); n++)
+	{
 		item = itemData(n);
-		if (n == s_current) {
+		if (n == s_current)
+		{
 			item->setPlayed(true);
 		}
-		item->setCurrent( (n == s_current) );
+		item->setCurrent((n == s_current));
 	}
 
 	listView->clearSelection();
 	listView->selectionModel()->setCurrentIndex(listView->model()->index(current, 0), QItemSelectionModel::SelectCurrent | QItemSelectionModel::Rows);
 }
 
-int Playlist::findCurrentItem() {
-	//qDebug("Playlist::findCurrentItem");
+int Playlist::findCurrentItem()
+{
+	// qDebug("Playlist::findCurrentItem");
 
 	static int last_current = -1;
 
 	// Check if the last found current is still the current item to save time
-	PLItem * i = itemFromProxy(last_current);
-	if (i && i->isCurrent()) {
-		//qDebug() << "Playlist::findCurrentItem: return last_current:" << last_current;
+	PLItem *i = itemFromProxy(last_current);
+	if (i && i->isCurrent())
+	{
+		// qDebug() << "Playlist::findCurrentItem: return last_current:" << last_current;
 		return last_current;
 	}
 
-	for (int n = 0; n < proxy->rowCount(); n++) {
-		if (itemFromProxy(n)->isCurrent()) {
+	for (int n = 0; n < proxy->rowCount(); n++)
+	{
+		if (itemFromProxy(n)->isCurrent())
+		{
 			last_current = n;
 			return n;
 		}
@@ -910,36 +960,45 @@ int Playlist::findCurrentItem() {
 	return -1;
 }
 
-void Playlist::clear() {
+void Playlist::clear()
+{
 	table->setRowCount(0);
 	setCurrentItem(0);
 	setModified(false);
 }
 
-int Playlist::count() {
+int Playlist::count()
+{
 	return table->rowCount();
 }
 
-bool Playlist::isEmpty() {
+bool Playlist::isEmpty()
+{
 	return (table->rowCount() == 0);
 }
 
-bool Playlist::existsItem(int row) {
+bool Playlist::existsItem(int row)
+{
 	return (row > -1 && row < table->rowCount());
 }
 
-PLItem * Playlist::itemData(int row) {
-	QStandardItem * i = table->item(row, COL_NAME);
-	return static_cast<PLItem*>(i);
+PLItem *Playlist::itemData(int row)
+{
+	QStandardItem *i = table->item(row, COL_NAME);
+	return static_cast<PLItem *>(i);
 }
 
-PLItem * Playlist::itemFromProxy(int row) {
+PLItem *Playlist::itemFromProxy(int row)
+{
 	QModelIndex index = proxy->index(row, 0);
 	QModelIndex s_index = proxy->mapToSource(index);
-	//qDebug() << "Playlist::itemFromProxy: index is valid:" << index.isValid() << "s_index is valid:" << s_index.isValid();
-	if (index.isValid() && s_index.isValid()) {
+	// qDebug() << "Playlist::itemFromProxy: index is valid:" << index.isValid() << "s_index is valid:" << s_index.isValid();
+	if (index.isValid() && s_index.isValid())
+	{
 		return itemData(s_index.row());
-	} else {
+	}
+	else
+	{
 		return 0;
 	}
 }
@@ -959,83 +1018,182 @@ void Playlist::changeItem(int row, const QString & filename, const QString name,
 }
 */
 
-void Playlist::addItem(QString filename, QString name, double duration, QStringList params, QString video_url, QString icon_url, int shuffle_pos) {
-	//qDebug() << "Playlist::addItem:" << filename;
+void Playlist::addItem(QString filename, QString name, double duration, QStringList params, QString video_url, QString icon_url, int shuffle_pos)
+{
+	// qDebug() << "Playlist::addItem:" << filename;
 
-	#if defined(Q_OS_WIN) || defined(Q_OS_OS2)
+#if defined(Q_OS_WIN) || defined(Q_OS_OS2)
 	filename = Helper::changeSlashes(filename);
-	#endif
+#endif
 
-		if (name.isEmpty()) {
-			QFileInfo fi(filename);
-			// Let's see if it looks like a file (no dvd://1 or something)
-			if (filename.indexOf(QRegExp("^.*://.*")) == -1) {
-				// Local file
-				name = fi.fileName();
-			} else {
-				// Stream
-				name = filename;
-			}
+	if (name.isEmpty())
+	{
+		QFileInfo fi(filename);
+		// Let's see if it looks like a file (no dvd://1 or something)
+		if (filename.indexOf(QRegExp("^.*://.*")) == -1)
+		{
+			// Local file
+			name = fi.fileName();
 		}
+		else
+		{
+			// Stream
+			name = filename;
+		}
+	}
 
-	PLItem * i = new PLItem(filename, name, duration);
+	PLItem *i = new PLItem(filename, name, duration);
 	i->setExtraParams(params);
 	i->setVideoURL(video_url);
 	i->setIconURL(icon_url);
-	i->setPosition(count()+1);
+	i->setPosition(count() + 1);
 	i->setShufflePosition(shuffle_pos);
 	table->appendRow(i->items());
 
-	if (findCurrentItem() == -1) setCurrentItem(0);
+	if (findCurrentItem() == -1)
+		setCurrentItem(0);
 
-/*
-#if !PL_ALLOW_DUPLICATES
-	// Test if already is in the list
-	bool exists = false;
-	for ( int n = 0; n < pl.count(); n++) {
-		if ( pl[n].filename() == filename ) {
-			exists = true;
-			int last_item =  pl.count()-1;
-			pl.move(n, last_item);
-			qDebug("Playlist::addItem: item already in list (%d), moved to %d", n, last_item);
-			if (current_item > -1) {
-				if (current_item > n) current_item--;
-				else
-				if (current_item == n) current_item = last_item;
-			}
-			break;
-		}
-	}
-
-	if (!exists) {
-#endif
-		if (name.isEmpty()) {
-			QFileInfo fi(filename);
-			// Let's see if it looks like a file (no dvd://1 or something)
-			if (filename.indexOf(QRegExp("^.*://.*")) == -1) {
-				// Local file
-				name = fi.fileName(); //fi.baseName(true);
-			} else {
-				// Stream
-				name = filename;
+	/*
+	#if !PL_ALLOW_DUPLICATES
+		// Test if already is in the list
+		bool exists = false;
+		for ( int n = 0; n < pl.count(); n++) {
+			if ( pl[n].filename() == filename ) {
+				exists = true;
+				int last_item =  pl.count()-1;
+				pl.move(n, last_item);
+				qDebug("Playlist::addItem: item already in list (%d), moved to %d", n, last_item);
+				if (current_item > -1) {
+					if (current_item > n) current_item--;
+					else
+					if (current_item == n) current_item = last_item;
+				}
+				break;
 			}
 		}
-		pl.append( PlaylistItem(filename, name, duration) );
-		//setModified( true ); // Better set the modified on a higher level
-#if !PL_ALLOW_DUPLICATES
-	} else {
-		qDebug("Playlist::addItem: item not added, already in the list");
-	}
-#endif
-*/
+
+		if (!exists) {
+	#endif
+			if (name.isEmpty()) {
+				QFileInfo fi(filename);
+				// Let's see if it looks like a file (no dvd://1 or something)
+				if (filename.indexOf(QRegExp("^.*://.*")) == -1) {
+					// Local file
+					name = fi.fileName(); //fi.baseName(true);
+				} else {
+					// Stream
+					name = filename;
+				}
+			}
+			pl.append( PlaylistItem(filename, name, duration) );
+			//setModified( true ); // Better set the modified on a higher level
+	#if !PL_ALLOW_DUPLICATES
+		} else {
+			qDebug("Playlist::addItem: item not added, already in the list");
+		}
+	#endif
+	*/
 }
 
+// Quotes a CSV field if it contains the separator, quotes or line breaks
+static QString csvField(const QString &s)
+{
+	QString r = s;
+	if (r.contains(';') || r.contains('"') || r.contains('\n') || r.contains('\r'))
+	{
+		r.replace("\"", "\"\"");
+		r = "\"" + r + "\"";
+	}
+	return r;
+}
 
-void Playlist::load_m3u(QString file, M3UFormat format) {
+// Appends a play report to a CSV file named after the playlist and located
+// in the same folder (e.g. /music/Videomix.m3u -> /music/Videomix.csv).
+// One row per playlist item, with the current date and time.
+// Format: semicolon separated, UTF-8 with BOM, CRLF line endings.
+void Playlist::writePlayLogCSV(const QString &playlist_file)
+{
+	if (playlist_file.isEmpty() || count() == 0)
+		return;
+
+	QFileInfo pfi(playlist_file);
+
+	// Playlists downloaded from an URL are loaded from a temporary file, skip them
+	if (pfi.absolutePath().startsWith(QDir::tempPath()))
+		return;
+
+	QString csv_file = pfi.absolutePath() + "/" + pfi.completeBaseName() + ".csv";
+	bool new_file = !QFileInfo(csv_file).exists();
+
+	QFile f(csv_file);
+	if (!f.open(QIODevice::WriteOnly | QIODevice::Append))
+	{
+		qWarning() << "Playlist::writePlayLogCSV: can't open" << csv_file;
+		return;
+	}
+
+	if (new_file)
+	{
+		f.write("\xEF\xBB\xBF"); // UTF-8 BOM, so Excel detects the encoding
+		QString header = QString::fromUtf8(
+			"ID;ISAN;Datum predvajanja;Ura predvajanja;Naslov AV produkcije;Naslov epizode;"
+			"ISWC;ISRC;Naslov glasbenega dela;Izvajalec;Glasba;Besedilo;Priredba;"
+			"Na\304\215in uporabe;Trajanje (min:sek)");
+		f.write((header + "\r\n").toUtf8());
+	}
+
+	QDateTime now = QDateTime::currentDateTime();
+	QString date = now.toString("dd.MM.yyyy");
+	QString time = now.toString("HH.mm");
+	QString production = pfi.completeBaseName();
+
+	for (int n = 0; n < count(); n++)
+	{
+		PLItem *i = itemData(n);
+
+		// Names are usually "Artist - Title"
+		QString name = i->name();
+		QString artist, title = name;
+		int sep = name.indexOf(" - ");
+		if (sep != -1)
+		{
+			artist = name.left(sep).trimmed();
+			title = name.mid(sep + 3).trimmed();
+		}
+
+		QString duration;
+		int secs = qRound(i->duration());
+		if (secs > 0)
+		{
+			duration = QString("%1:%2").arg(secs / 60, 2, 10, QChar('0')).arg(secs % 60, 2, 10, QChar('0'));
+		}
+
+		QStringList fields;
+		fields << "" << "" // ID, ISAN
+			   << date << time
+			   << csvField(production) // Naslov AV produkcije
+			   << "" << "" << ""	   // Naslov epizode, ISWC, ISRC
+			   << csvField(title)	   // Naslov glasbenega dela
+			   << csvField(artist)	   // Izvajalec
+			   << "" << "" << ""	   // Glasba, Besedilo, Priredba
+			   << "S"				   // Nacin uporabe
+			   << duration;
+
+		f.write((fields.join(";") + "\r\n").toUtf8());
+	}
+
+	f.close();
+}
+
+void Playlist::load_m3u(QString file, M3UFormat format)
+{
 	bool utf8 = false;
-	if (format == DetectFormat) {
+	if (format == DetectFormat)
+	{
 		utf8 = (QFileInfo(file).suffix().toLower() == "m3u8");
-	} else {
+	}
+	else
+	{
 		utf8 = (format == M3U8);
 	}
 
@@ -1044,18 +1202,19 @@ void Playlist::load_m3u(QString file, M3UFormat format) {
 	QRegExp m3u_id("^#EXTM3U|^#M3U");
 	QRegExp rx_info("^#EXTINF:([.\\d]+).*tvg-logo=\"(.*)\",(.*)");
 
-	QFile f( file );
-	if ( f.open( QIODevice::ReadOnly ) ) {
+	QFile f(file);
+	if (f.open(QIODevice::ReadOnly))
+	{
 		playlist_path = QFileInfo(file).path();
 
 		clear();
-		QString filename="";
-		QString name="";
-		double duration=0;
+		QString filename = "";
+		QString name = "";
+		double duration = 0;
 		QStringList extra_params;
 		QString icon_url;
 
-		QTextStream stream( &f );
+		QTextStream stream(&f);
 
 		if (utf8)
 			stream.setCodec("UTF-8");
@@ -1063,56 +1222,66 @@ void Playlist::load_m3u(QString file, M3UFormat format) {
 			stream.setCodec(QTextCodec::codecForLocale());
 
 		QString line;
-		while ( !stream.atEnd() ) {
+		while (!stream.atEnd())
+		{
 			line = stream.readLine().trimmed();
-			if (line.isEmpty()) continue; // Ignore empty lines
+			if (line.isEmpty())
+				continue; // Ignore empty lines
 
 			qDebug() << "Playlist::load_m3u: line:" << line;
-			if (m3u_id.indexIn(line)!=-1) {
-				//#EXTM3U
-				// Ignore line
+			if (m3u_id.indexIn(line) != -1)
+			{
+				// #EXTM3U
+				//  Ignore line
 			}
-			else
-			if (rx_info.indexIn(line) != -1) {
+			else if (rx_info.indexIn(line) != -1)
+			{
 				duration = rx_info.cap(1).toDouble();
 				name = rx_info.cap(3);
 				icon_url = rx_info.cap(2);
 				qDebug() << "Playlist::load_m3u: name:" << name << "duration:" << duration << "icon_url:" << icon_url;
 			}
-			else
-			if (line.startsWith("#EXTINF:")) {
+			else if (line.startsWith("#EXTINF:"))
+			{
 				QStringList fields = line.mid(8).split(",");
-				//qDebug() << "Playlist::load_m3u: fields:" << fields;
-				if (fields.count() >= 1) duration = fields[0].toDouble();
-				if (fields.count() >= 2) name = fields[1];
+				// qDebug() << "Playlist::load_m3u: fields:" << fields;
+				if (fields.count() >= 1)
+					duration = fields[0].toDouble();
+				if (fields.count() >= 2)
+					name = fields[1];
 			}
-			else
-			if (line.startsWith("#EXTVLCOPT:")) {
+			else if (line.startsWith("#EXTVLCOPT:"))
+			{
 				QString par = line.mid(11);
 				qDebug() << "Playlist::load_m3u: EXTVLCOPT:" << par;
 				extra_params << par;
 			}
-			else
-			if (line.startsWith("#")) {
+			else if (line.startsWith("#"))
+			{
 				// Comment
 				// Ignore
-			} else {
+			}
+			else
+			{
 				filename = line;
 				// Try to get http headers after the URL
 				int pos = line.indexOf('|');
-				if (pos != -1) {
+				if (pos != -1)
+				{
 					filename = line.left(pos);
 					QString http_header;
 					QString param_str = line.mid(pos + 1);
-					#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
 					QStringList params = param_str.split('&', Qt::SkipEmptyParts);
-					#else
+#else
 					QStringList params = param_str.split('&', QString::SkipEmptyParts);
-					#endif
-					foreach (QString param, params) {
+#endif
+					foreach (QString param, params)
+					{
 						param = param.replace("\"", "");
 						param = param.replace("=", ":").trimmed();
-						if (!http_header.isEmpty()) http_header += ",";
+						if (!http_header.isEmpty())
+							http_header += ",";
 						http_header += "\"" + param + "\"";
 					}
 					qDebug() << "Playlist::load_m3u: http_header:" << http_header;
@@ -1120,17 +1289,20 @@ void Playlist::load_m3u(QString file, M3UFormat format) {
 				}
 
 				QFileInfo fi(filename);
-				if (fi.exists()) {
+				if (fi.exists())
+				{
 					filename = fi.absoluteFilePath();
 				}
-				if (!fi.exists()) {
-					if (QFileInfo( playlist_path + "/" + filename).exists() ) {
+				if (!fi.exists())
+				{
+					if (QFileInfo(playlist_path + "/" + filename).exists())
+					{
 						filename = playlist_path + "/" + filename;
 					}
 				}
 				name.replace("&#44;", ",");
-				//qDebug() << "Playlist::load_m3u: extra_params:" << extra_params;
-				addItem( filename, name, duration, extra_params, "", icon_url );
+				// qDebug() << "Playlist::load_m3u: extra_params:" << extra_params;
+				addItem(filename, name, duration, extra_params, "", icon_url);
 				name = "";
 				duration = 0;
 				extra_params.clear();
@@ -1138,20 +1310,25 @@ void Playlist::load_m3u(QString file, M3UFormat format) {
 			}
 		}
 		f.close();
-		//list();
+		// list();
 
 		setPlaylistFilename(file);
-		setModified( false );
+		setModified(false);
+		writePlayLogCSV(file);
 
-		if (shuffleAct->isChecked()) shuffle(true);
-		if (start_play_on_load) startPlay();
+		if (shuffleAct->isChecked())
+			shuffle(true);
+		if (start_play_on_load)
+			startPlay();
 	}
 }
 
-void Playlist::load_pls(QString file) {
+void Playlist::load_pls(QString file)
+{
 	qDebug("Playlist::load_pls");
 
-	if (!QFile::exists(file)) {
+	if (!QFile::exists(file))
+	{
 		qDebug("Playlist::load_pls: '%s' doesn't exist, doing nothing", file.toUtf8().constData());
 		return;
 	}
@@ -1161,7 +1338,8 @@ void Playlist::load_pls(QString file) {
 	QSettings set(file, QSettings::IniFormat);
 	set.beginGroup("playlist");
 
-	if (set.status() == QSettings::NoError) {
+	if (set.status() == QSettings::NoError)
+	{
 		clear();
 		QString filename;
 		QString name;
@@ -1169,63 +1347,76 @@ void Playlist::load_pls(QString file) {
 
 		int num_items = set.value("NumberOfEntries", 0).toInt();
 
-		#if QT_VERSION >= 0x050000
+#if QT_VERSION >= 0x050000
 		// It seems Qt 5 is case sensitive
-		if (num_items == 0) num_items = set.value("numberofentries", 0).toInt();
-		#endif
+		if (num_items == 0)
+			num_items = set.value("numberofentries", 0).toInt();
+#endif
 
-		for (int n=0; n < num_items; n++) {
-			filename = set.value("File"+QString::number(n+1), "").toString();
-			name = set.value("Title"+QString::number(n+1), "").toString();
-			duration = (double) set.value("Length"+QString::number(n+1), 0).toInt();
+		for (int n = 0; n < num_items; n++)
+		{
+			filename = set.value("File" + QString::number(n + 1), "").toString();
+			name = set.value("Title" + QString::number(n + 1), "").toString();
+			duration = (double)set.value("Length" + QString::number(n + 1), 0).toInt();
 
 			QFileInfo fi(filename);
-			if (fi.exists()) {
+			if (fi.exists())
+			{
 				filename = fi.absoluteFilePath();
 			}
-			if (!fi.exists()) {
-				if (QFileInfo( playlist_path + "/" + filename).exists() ) {
+			if (!fi.exists())
+			{
+				if (QFileInfo(playlist_path + "/" + filename).exists())
+				{
 					filename = playlist_path + "/" + filename;
 				}
 			}
-			addItem( filename, name, duration );
+			addItem(filename, name, duration);
 		}
 	}
 
 	set.endGroup();
 
-	//list();
+	// list();
 
 	setPlaylistFilename(file);
-	setModified( false );
+	setModified(false);
+	writePlayLogCSV(file);
 
-	if (shuffleAct->isChecked()) shuffle(true);
-	if (set.status() == QSettings::NoError && start_play_on_load) startPlay();
+	if (shuffleAct->isChecked())
+		shuffle(true);
+	if (set.status() == QSettings::NoError && start_play_on_load)
+		startPlay();
 }
 
-void Playlist::loadXSPF(const QString & filename) {
+void Playlist::loadXSPF(const QString &filename)
+{
 	qDebug() << "Playlist::loadXSPF:" << filename;
 
 	QFile f(filename);
-	if (!f.open(QIODevice::ReadOnly)) {
+	if (!f.open(QIODevice::ReadOnly))
+	{
 		return;
 	}
 
 	QDomDocument dom_document;
 	bool ok = dom_document.setContent(f.readAll());
 	qDebug() << "Playlist::loadXSPF: success:" << ok;
-	if (!ok) return;
+	if (!ok)
+		return;
 
 	QDomNode root = dom_document.documentElement();
 	qDebug() << "Playlist::loadXSPF: tagname:" << root.toElement().tagName();
 
 	QDomNode child = root.firstChildElement("trackList");
-	if (!child.isNull()) {
+	if (!child.isNull())
+	{
 		clear();
 
 		qDebug() << "Playlist::loadXSPF: child:" << child.nodeName();
 		QDomNode track = child.firstChildElement("track");
-		while (!track.isNull()) {
+		while (!track.isNull())
+		{
 			QString location = QUrl::fromPercentEncoding(track.firstChildElement("location").text().toLatin1());
 			QString title = track.firstChildElement("title").text();
 			int duration = track.firstChildElement("duration").text().toInt();
@@ -1234,55 +1425,66 @@ void Playlist::loadXSPF(const QString & filename) {
 			qDebug() << "Playlist::loadXSPF: title:" << title;
 			qDebug() << "Playlist::loadXSPF: duration:" << duration;
 
-			addItem( location, title, (double) duration / 1000 );
+			addItem(location, title, (double)duration / 1000);
 
 			track = track.nextSiblingElement("track");
 		}
 
-		//list();
+		// list();
 		setPlaylistFilename(filename);
-		setModified( false );
+		setModified(false);
+		writePlayLogCSV(filename);
 
-		if (shuffleAct->isChecked()) shuffle(true);
-		if (start_play_on_load) startPlay();
+		if (shuffleAct->isChecked())
+			shuffle(true);
+		if (start_play_on_load)
+			startPlay();
 	}
 }
 
 #ifdef YT_PLAYLIST_SUPPORT
-void Playlist::loadYoutubeList(QList<itemMap> list) {
+void Playlist::loadYoutubeList(QList<itemMap> list)
+{
 	qDebug() << "Playlist::loadYoutubeList: list:" << list;
 	clear();
-	foreach(itemMap item, list) {
+	foreach (itemMap item, list)
+	{
 		addItem(item["url"], item["title"], item["duration"].toDouble());
 	}
-	setModified( false );
+	setModified(false);
 
-	if (shuffleAct->isChecked()) shuffle(true);
-	if (start_play_on_load) startPlay();
+	if (shuffleAct->isChecked())
+		shuffle(true);
+	if (start_play_on_load)
+		startPlay();
 }
 
-bool Playlist::isYTPlaylist(const QString & url) {
+bool Playlist::isYTPlaylist(const QString &url)
+{
 	return ((url.contains("http:") || url.contains("https:")) && url.contains("youtube") && url.contains("list=") && !url.contains("index="));
 }
 #endif
 
-bool Playlist::save_m3u(QString file) {
+bool Playlist::save_m3u(QString file)
+{
 	qDebug() << "Playlist::save_m3u:" << file;
 
 	QString dir_path = QFileInfo(file).path();
-	if (!dir_path.endsWith("/")) dir_path += "/";
+	if (!dir_path.endsWith("/"))
+		dir_path += "/";
 
-	#if defined(Q_OS_WIN) || defined(Q_OS_OS2)
+#if defined(Q_OS_WIN) || defined(Q_OS_OS2)
 	dir_path = Helper::changeSlashes(dir_path);
-	#endif
+#endif
 
 	qDebug() << "Playlist::save_m3u: dir_path:" << dir_path;
 
 	bool utf8 = (QFileInfo(file).suffix().toLower() == "m3u8");
 
-	QFile f( file );
-	if ( f.open( QIODevice::WriteOnly ) ) {
-		QTextStream stream( &f );
+	QFile f(file);
+	if (f.open(QIODevice::WriteOnly))
+	{
+		QTextStream stream(&f);
 
 		if (utf8)
 			stream.setCodec("UTF-8");
@@ -1295,76 +1497,85 @@ bool Playlist::save_m3u(QString file) {
 		stream << "#EXTM3U" << "\n";
 		stream << "# Playlist created by SMPlayer " << Version::printable() << " \n";
 
-		for (int n = 0; n < count(); n++) {
-			PLItem * i = itemData(n);
+		for (int n = 0; n < count(); n++)
+		{
+			PLItem *i = itemData(n);
 			filename = i->filename();
-			#if defined(Q_OS_WIN) || defined(Q_OS_OS2)
+#if defined(Q_OS_WIN) || defined(Q_OS_OS2)
 			filename = Helper::changeSlashes(filename);
-			#endif
+#endif
 			name = i->name();
 			name.replace(",", "&#44;");
 			QString icon_url = i->iconURL();
 			stream << "#EXTINF:";
 			stream << i->duration();
-			if (!icon_url.isEmpty()) stream << " tvg-logo=\"" + icon_url + "\"";
+			if (!icon_url.isEmpty())
+				stream << " tvg-logo=\"" + icon_url + "\"";
 			stream << ",";
 			stream << name << "\n";
 
 			// Save extra params
 			QStringList params = i->extraParams();
-			foreach(QString par, params) {
+			foreach (QString par, params)
+			{
 				stream << "#EXTVLCOPT:" << par << "\n";
 			}
 
 			// Try to save the filename as relative instead of absolute
-			if (filename.startsWith( dir_path )) {
-				filename = filename.mid( dir_path.length() );
+			if (filename.startsWith(dir_path))
+			{
+				filename = filename.mid(dir_path.length());
 			}
 			stream << filename << "\n";
 		}
 		f.close();
 
 		setPlaylistFilename(file);
-		setModified( false );
+		setModified(false);
 		return true;
-	} else {
+	}
+	else
+	{
 		return false;
 	}
 }
 
-
-bool Playlist::save_pls(QString file) {
+bool Playlist::save_pls(QString file)
+{
 	qDebug() << "Playlist::save_pls:" << file;
 
 	QString dir_path = QFileInfo(file).path();
-	if (!dir_path.endsWith("/")) dir_path += "/";
+	if (!dir_path.endsWith("/"))
+		dir_path += "/";
 
-	#if defined(Q_OS_WIN) || defined(Q_OS_OS2)
+#if defined(Q_OS_WIN) || defined(Q_OS_OS2)
 	dir_path = Helper::changeSlashes(dir_path);
-	#endif
+#endif
 
 	qDebug() << "Playlist::save_pls: dir_path:" << dir_path;
 
 	QSettings set(file, QSettings::IniFormat);
-	set.beginGroup( "playlist");
+	set.beginGroup("playlist");
 
 	QString filename;
 
-	for (int n = 0; n < count(); n++) {
-		PLItem * i = itemData(n);
+	for (int n = 0; n < count(); n++)
+	{
+		PLItem *i = itemData(n);
 		filename = i->filename();
-		#if defined(Q_OS_WIN) || defined(Q_OS_OS2)
+#if defined(Q_OS_WIN) || defined(Q_OS_OS2)
 		filename = Helper::changeSlashes(filename);
-		#endif
+#endif
 
 		// Try to save the filename as relative instead of absolute
-		if (filename.startsWith( dir_path )) {
-			filename = filename.mid( dir_path.length() );
+		if (filename.startsWith(dir_path))
+		{
+			filename = filename.mid(dir_path.length());
 		}
 
-		set.setValue("File"+QString::number(n+1), filename);
-		set.setValue("Title"+QString::number(n+1), i->name());
-		set.setValue("Length"+QString::number(n+1), (int) i->duration());
+		set.setValue("File" + QString::number(n + 1), filename);
+		set.setValue("Title" + QString::number(n + 1), i->name());
+		set.setValue("Length" + QString::number(n + 1), (int)i->duration());
 	}
 
 	set.setValue("NumberOfEntries", count());
@@ -1375,19 +1586,22 @@ bool Playlist::save_pls(QString file) {
 	set.sync();
 
 	bool ok = (set.status() == QSettings::NoError);
-	if (ok) {
+	if (ok)
+	{
 		setPlaylistFilename(file);
-		setModified( false );
+		setModified(false);
 	}
 
 	return ok;
 }
 
-bool Playlist::saveXSPF(const QString & filename) {
+bool Playlist::saveXSPF(const QString &filename)
+{
 	qDebug() << "Playlist::saveXSPF:" << filename;
 
 	QFile f(filename);
-	if (f.open( QIODevice::WriteOnly)) {
+	if (f.open(QIODevice::WriteOnly))
+	{
 		QTextStream stream(&f);
 		stream.setCodec("UTF-8");
 
@@ -1395,42 +1609,45 @@ bool Playlist::saveXSPF(const QString & filename) {
 		stream << "<playlist version=\"1\" xmlns=\"http://xspf.org/ns/0/\">\n";
 		stream << "\t<trackList>\n";
 
-		for (int n = 0; n < count(); n++) {
-			PLItem * i = itemData(n);
+		for (int n = 0; n < count(); n++)
+		{
+			PLItem *i = itemData(n);
 			QString location = i->filename();
 			qDebug() << "Playlist::saveXSPF:" << location;
 
 			bool is_local = QFile::exists(location);
-			
-			#ifdef Q_OS_WIN
-			if (is_local) {
+
+#ifdef Q_OS_WIN
+			if (is_local)
+			{
 				location.replace("\\", "/");
 			}
-			#endif
-			//qDebug() << "Playlist::saveXSPF:" << location;
-			
+#endif
+			// qDebug() << "Playlist::saveXSPF:" << location;
+
 			QUrl url(location);
 			location = url.toEncoded();
-			//qDebug() << "Playlist::saveXSPF:" << location;
-			
-			if (!location.startsWith("file:") && is_local) {
-				#ifdef Q_OS_WIN
+			// qDebug() << "Playlist::saveXSPF:" << location;
+
+			if (!location.startsWith("file:") && is_local)
+			{
+#ifdef Q_OS_WIN
 				location = "file:///" + location;
-				#else
+#else
 				location = "file://" + location;
-				#endif
+#endif
 			}
 
 			QString title = i->name();
 			int duration = i->duration() * 1000;
 
-			#if QT_VERSION >= 0x050000
+#if QT_VERSION >= 0x050000
 			location = location.toHtmlEscaped();
 			title = title.toHtmlEscaped();
-			#else
+#else
 			location = Qt::escape(location);
 			title = Qt::escape(title);
-			#endif
+#endif
 
 			stream << "\t\t<track>\n";
 			stream << "\t\t\t<location>" << location << "</location>\n";
@@ -1445,236 +1662,284 @@ bool Playlist::saveXSPF(const QString & filename) {
 		setPlaylistFilename(filename);
 		setModified(false);
 		return true;
-	} else {
+	}
+	else
+	{
 		return false;
 	}
 }
 
-
-void Playlist::load() {
+void Playlist::load()
+{
 	savePosition();
-	if (maybeSave()) {
+	if (maybeSave())
+	{
 		Extensions e;
 		QString s = MyFileDialog::getOpenFileName(
-                    this, tr("Choose a file"), 
-                    lastDir(),
-                    tr("Playlists") + e.playlist().forFilter() + ";;" + tr("All files") +" (*)");
+			this, tr("Choose a file"),
+			lastDir(),
+			tr("Playlists") + e.playlist().forFilter() + ";;" + tr("All files") + " (*)");
 
-		if (!s.isEmpty()) {
+		if (!s.isEmpty())
+		{
 			latest_dir = QFileInfo(s).absolutePath();
 
 			QString suffix = QFileInfo(s).suffix().toLower();
-			if (suffix == "pls") {
+			if (suffix == "pls")
+			{
 				load_pls(s);
 			}
-			else
-			if (suffix == "xspf") {
+			else if (suffix == "xspf")
+			{
 				loadXSPF(s);
 			}
-			else
-			if (suffix == "m3u" || suffix == "m3u8") {
+			else if (suffix == "m3u" || suffix == "m3u8")
+			{
 				load_m3u(s);
 			}
-			else {
+			else
+			{
 				QMessageBox::warning(this, tr("Wrong playlist"),
-					tr("It wasn't possible to load '%1'.\n"
-				"Playlist file name must end with a specific suffix "
-				"which is pls, xspf or m3u. '%2' is not supported. "
-				"Please, choose once again!").arg(s).arg(suffix));
-				//Rechoose again
+									 tr("It wasn't possible to load '%1'.\n"
+										"Playlist file name must end with a specific suffix "
+										"which is pls, xspf or m3u. '%2' is not supported. "
+										"Please, choose once again!")
+										 .arg(s)
+										 .arg(suffix));
+				// Rechoose again
 				load();
 			}
-			//listView->resizeColumnsToContents();
+			// listView->resizeColumnsToContents();
 		}
 	}
 }
 
-bool Playlist::saveCurrentPlaylist() {
+bool Playlist::saveCurrentPlaylist()
+{
 	qDebug("Playlist::saveCurrentPlaylist");
 	return save(playlistFilename());
 }
 
-bool Playlist::save(const QString & filename) {
+bool Playlist::save(const QString &filename)
+{
 	qDebug() << "Playlist::save:" << filename;
 	savePosition();
 
 	QString s = filename;
 
-	if (s.isEmpty()) {
+	if (s.isEmpty())
+	{
 		Extensions e;
 		s = MyFileDialog::getSaveFileName(
-                    this, tr("Choose a filename"), 
-                    lastDir(),
-                    tr("Playlists") + e.playlist().forFilter() + ";;" + tr("All files") +" (*)");
+			this, tr("Choose a filename"),
+			lastDir(),
+			tr("Playlists") + e.playlist().forFilter() + ";;" + tr("All files") + " (*)");
 	}
 
-	if (!s.isEmpty()) {
+	if (!s.isEmpty())
+	{
 		// If filename has no extension, add it
-		if (QFileInfo(s).suffix().isEmpty()) {
+		if (QFileInfo(s).suffix().isEmpty())
+		{
 			s = s + ".m3u";
 		}
-		if (QFileInfo(s).exists()) {
-			int res = QMessageBox::question( this,
-					tr("Confirm overwrite?"),
-                    tr("The file %1 already exists.\n"
-                       "Do you want to overwrite?").arg(s),
-                    QMessageBox::Yes,
-                    QMessageBox::No,
-                    QMessageBox::NoButton);
-			if (res == QMessageBox::No ) {
-            	return false;
+		if (QFileInfo(s).exists())
+		{
+			int res = QMessageBox::question(this,
+											tr("Confirm overwrite?"),
+											tr("The file %1 already exists.\n"
+											   "Do you want to overwrite?")
+												.arg(s),
+											QMessageBox::Yes,
+											QMessageBox::No,
+											QMessageBox::NoButton);
+			if (res == QMessageBox::No)
+			{
+				return false;
 			}
 		}
 		latest_dir = QFileInfo(s).absolutePath();
 
 		QString suffix = QFileInfo(s).suffix().toLower();
-		if (suffix  == "pls") {
+		if (suffix == "pls")
+		{
 			return save_pls(s);
 		}
-		else
-		if (suffix  == "xspf") {
+		else if (suffix == "xspf")
+		{
 			return saveXSPF(s);
 		}
-		else {
+		else
+		{
 			return save_m3u(s);
 		}
-
-	} else {
+	}
+	else
+	{
 		return false;
 	}
 }
 
-bool Playlist::maybeSave() {
-	if (!isModified()) return true;
+bool Playlist::maybeSave()
+{
+	if (!isModified())
+		return true;
 
-	int res = QMessageBox::question( this,
-				tr("Playlist modified"),
-                tr("There are unsaved changes, do you want to save the playlist?"),
-                QMessageBox::Yes,
-                QMessageBox::No,
-                QMessageBox::Cancel);
+	int res = QMessageBox::question(this,
+									tr("Playlist modified"),
+									tr("There are unsaved changes, do you want to save the playlist?"),
+									QMessageBox::Yes,
+									QMessageBox::No,
+									QMessageBox::Cancel);
 
-	switch (res) {
-		case QMessageBox::No : return true; // Discard changes
-		case QMessageBox::Cancel : return false; // Cancel operation
-		default : return save();
+	switch (res)
+	{
+	case QMessageBox::No:
+		return true; // Discard changes
+	case QMessageBox::Cancel:
+		return false; // Cancel operation
+	default:
+		return save();
 	}
 }
 
-void Playlist::playCurrent() {
+void Playlist::playCurrent()
+{
 	int current = listView->currentIndex().row();
-	if (current > -1) {
+	if (current > -1)
+	{
 		playItem(current);
 	}
 }
 
-void Playlist::itemActivated(const QModelIndex & index ) {
+void Playlist::itemActivated(const QModelIndex &index)
+{
 	qDebug() << "Playlist::itemActivated: row:" << index.row();
 	playItem(index.row());
 }
 
-void Playlist::showPopup(const QPoint & pos) {
-	qDebug("Playlist::showPopup: x: %d y: %d", pos.x(), pos.y() );
+void Playlist::showPopup(const QPoint &pos)
+{
+	qDebug("Playlist::showPopup: x: %d y: %d", pos.x(), pos.y());
 
 	QModelIndex index = listView->currentIndex();
-	if (!index.isValid()) {
+	if (!index.isValid())
+	{
 		playAct->setEnabled(false);
 		removeSelectedAct->setEnabled(false);
 		editAct->setEnabled(false);
-		#ifdef PLAYLIST_DELETE_FROM_DISK
+#ifdef PLAYLIST_DELETE_FROM_DISK
 		deleteSelectedFileFromDiskAct->setEnabled(false);
-		#endif
+#endif
 		copyURLAct->setEnabled(false);
 		openFolderAct->setEnabled(false);
-		#ifdef CHROMECAST_SUPPORT
+#ifdef CHROMECAST_SUPPORT
 		playOnChromecastAct->setEnabled(false);
-		#else
+#else
 		openURLInWebAct->setEnabled(false);
-		#endif
-	} else {
+#endif
+	}
+	else
+	{
 		playAct->setEnabled(true);
 		removeSelectedAct->setEnabled(true);
 		editAct->setEnabled(true);
-		#ifdef PLAYLIST_DELETE_FROM_DISK
+#ifdef PLAYLIST_DELETE_FROM_DISK
 		deleteSelectedFileFromDiskAct->setEnabled(allow_delete_from_disk);
-		#endif
+#endif
 		copyURLAct->setEnabled(true);
 		openFolderAct->setEnabled(true);
-		#ifdef CHROMECAST_SUPPORT
+#ifdef CHROMECAST_SUPPORT
 		playOnChromecastAct->setEnabled(true);
-		#else
+#else
 		openURLInWebAct->setEnabled(true);
-		#endif
+#endif
 
 		QModelIndex s_index = proxy->mapToSource(index);
 		int current = s_index.row();
-		PLItem * i = itemData(current);
+		PLItem *i = itemData(current);
 		QString filename = i->filename();
 		QFileInfo fi(filename);
 
-		if (fi.exists()) {
-			copyURLAct->setText( tr("&Copy file path to clipboard") );
-			#ifndef CHROMECAST_SUPPORT
+		if (fi.exists())
+		{
+			copyURLAct->setText(tr("&Copy file path to clipboard"));
+#ifndef CHROMECAST_SUPPORT
 			openURLInWebAct->setEnabled(false);
-			#endif
-		} else {
-			copyURLAct->setText( tr("&Copy URL to clipboard") );
+#endif
+		}
+		else
+		{
+			copyURLAct->setText(tr("&Copy URL to clipboard"));
 			openFolderAct->setEnabled(false);
-			#ifdef PLAYLIST_DELETE_FROM_DISK
+#ifdef PLAYLIST_DELETE_FROM_DISK
 			deleteSelectedFileFromDiskAct->setEnabled(false);
-			#endif
+#endif
 		}
 	}
 
-	if (!popup->isVisible()) {
-		popup->move( listView->viewport()->mapToGlobal(pos) );
+	if (!popup->isVisible())
+	{
+		popup->move(listView->viewport()->mapToGlobal(pos));
 		popup->show();
 	}
 }
 
-void Playlist::startPlay() {
+void Playlist::startPlay()
+{
 	playItem(loadPosition());
 }
 
-void Playlist::playItem(int n, bool later) {
+void Playlist::playItem(int n, bool later)
+{
 	qDebug("Playlist::playItem: %d (count: %d)", n, proxy->rowCount());
 
-	if ( (n >= proxy->rowCount()) || (n < 0) ) {
+	if ((n >= proxy->rowCount()) || (n < 0))
+	{
 		qDebug("Playlist::playItem: out of range");
 		emit playlistEnded();
 		return;
 	}
 
-	PLItem * i = itemFromProxy(n);
+	PLItem *i = itemFromProxy(n);
 	QString filename = i->filename();
 	QStringList params = i->extraParams();
 
-	if (!filename.isEmpty()) {
+	if (!filename.isEmpty())
+	{
 		setCurrentItem(n);
 
-		if (!params.isEmpty()) {
-			#ifdef DELAYED_PLAY
-			if (later) {
+		if (!params.isEmpty())
+		{
+#ifdef DELAYED_PLAY
+			if (later)
+			{
 				play_later.filename = filename;
 				play_later.seek = -1;
 				play_later.params = params;
 				play_later_timer->start();
-			} else
-			#endif
+			}
+			else
+#endif
 			{
 				emit requestToPlayStream(filename, params);
 			}
-		} else {
+		}
+		else
+		{
 			int seek = -1;
-			if (play_files_from_start) seek = 0;
-			#ifdef DELAYED_PLAY
-			if (later) {
+			if (play_files_from_start)
+				seek = 0;
+#ifdef DELAYED_PLAY
+			if (later)
+			{
 				play_later.filename = filename;
 				play_later.seek = seek;
 				play_later.params.clear();
 				play_later_timer->start();
-			} else
-			#endif
+			}
+			else
+#endif
 			{
 				emit requestToPlayFile(filename, seek);
 			}
@@ -1682,80 +1947,104 @@ void Playlist::playItem(int n, bool later) {
 	}
 }
 
-void Playlist::playNext() {
+void Playlist::playNext()
+{
 	qDebug("Playlist::playNext");
 
 	bool delayed_play = false;
-	#ifdef DELAYED_PLAY
+#ifdef DELAYED_PLAY
 	qint64 t_now = QDateTime::currentMSecsSinceEpoch();
 	qint64 diff_time = t_now - last_timestamp;
-	if (diff_time < 1000) delayed_play = true;
+	if (diff_time < 1000)
+		delayed_play = true;
 	last_timestamp = t_now;
-	//qDebug() << "Playlist::playNext: diff:" << diff_time << "delayed_play:" << delayed_play;
-	#endif
+// qDebug() << "Playlist::playNext: diff:" << diff_time << "delayed_play:" << delayed_play;
+#endif
 
 	int current = findCurrentItem();
 	bool finished_list = (current + 1 >= proxy->rowCount());
-	if (finished_list) clearPlayedTag();
+	if (finished_list)
+		clearPlayedTag();
 
-	if (repeatAct->isChecked() && finished_list) {
+	if (repeatAct->isChecked() && finished_list)
+	{
 		playItem(0, delayed_play);
-	} else {
+	}
+	else
+	{
 		playItem(current + 1, delayed_play);
 	}
 }
 
-void Playlist::playPrev() {
+void Playlist::playPrev()
+{
 	qDebug("Playlist::playPrev");
 
 	bool delayed_play = false;
-	#ifdef DELAYED_PLAY
+#ifdef DELAYED_PLAY
 	qint64 t_now = QDateTime::currentMSecsSinceEpoch();
 	qint64 diff_time = t_now - last_timestamp;
-	if (diff_time < 1000) delayed_play = true;
+	if (diff_time < 1000)
+		delayed_play = true;
 	last_timestamp = t_now;
-	//qDebug() << "Playlist::playPrev: diff:" << diff_time << "delayed_play:" << delayed_play;
-	#endif
+// qDebug() << "Playlist::playPrev: diff:" << diff_time << "delayed_play:" << delayed_play;
+#endif
 
 	int current = findCurrentItem() - 1;
-	if (current >= 0) {
+	if (current >= 0)
+	{
 		playItem(current, delayed_play);
-	} else {
-		if (proxy->rowCount() > 1) playItem(proxy->rowCount() - 1, delayed_play);
+	}
+	else
+	{
+		if (proxy->rowCount() > 1)
+			playItem(proxy->rowCount() - 1, delayed_play);
 	}
 }
 
-void Playlist::playNextAuto() {
+void Playlist::playNextAuto()
+{
 	qDebug("Playlist::playNextAuto");
-	if (automatically_play_next) {
+	if (automatically_play_next)
+	{
 		playNext();
-	} else {
+	}
+	else
+	{
 		emit playlistEnded();
 	}
 }
 
 #ifdef DELAYED_PLAY
-void Playlist::playItemLater() {
+void Playlist::playItemLater()
+{
 	qDebug() << "Playlist::playItemLater" << play_later.filename << play_later.seek << play_later.params;
-	if (!play_later.params.isEmpty()) {
+	if (!play_later.params.isEmpty())
+	{
 		emit requestToPlayStream(play_later.filename, play_later.params);
-	} else {
+	}
+	else
+	{
 		emit requestToPlayFile(play_later.filename, play_later.seek);
 	}
 }
 #endif
 
-void Playlist::resumePlay() {
+void Playlist::resumePlay()
+{
 	qDebug("Playlist::resumePlay");
 
-	if (count() > 0) {
+	if (count() > 0)
+	{
 		int current = findCurrentItem();
-		if (current < 0) current = 0;
+		if (current < 0)
+			current = 0;
 		playItem(current);
 	}
 }
 
-void Playlist::getMediaInfo(const MediaData & mdat) {
+void Playlist::getMediaInfo(const MediaData &mdat)
+{
 	qDebug("Playlist::getMediaInfo");
 
 	QString filename = mdat.filename;
@@ -1763,156 +2052,193 @@ void Playlist::getMediaInfo(const MediaData & mdat) {
 	QString artist = mdat.clip_artist;
 	QString video_url = mdat.stream_path;
 
-	#if defined(Q_OS_WIN) || defined(Q_OS_OS2)
+#if defined(Q_OS_WIN) || defined(Q_OS_OS2)
 	filename = Helper::changeSlashes(filename);
-	#endif
+#endif
 
 	QString name;
-	if (change_name) {
+	if (change_name)
+	{
 		name = mdat.clip_name;
-		if (name.isEmpty()) name = mdat.stream_title;
+		if (name.isEmpty())
+			name = mdat.stream_title;
 
-		if (name.isEmpty()) {
+		if (name.isEmpty())
+		{
 			QFileInfo fi(filename);
-			if (fi.exists()) {
+			if (fi.exists())
+			{
 				// Local file
 				name = fi.fileName();
-			} else {
+			}
+			else
+			{
 				// Stream
 				name = filename;
 			}
 		}
-		if (!artist.isEmpty()) name = artist + " - " + name;
+		if (!artist.isEmpty())
+			name = artist + " - " + name;
 	}
 
-	for (int n = 0; n < count(); n++) {
-		PLItem * i = itemData(n);
-		if (i->filename() == filename) {
+	for (int n = 0; n < count(); n++)
+	{
+		PLItem *i = itemData(n);
+		if (i->filename() == filename)
+		{
 			// Found item
 			bool modified_name = !(i->filename().endsWith(i->name()));
-			if (i->duration() < 1) {
-				if (!modified_name && !name.isEmpty()) {
+			if (i->duration() < 1)
+			{
+				if (!modified_name && !name.isEmpty())
+				{
 					i->setName(name);
 				}
 				i->setDuration(duration);
 			}
 			else
-			// Edited name (sets duration to 1)
-			if (i->duration() == 1) {
-				i->setDuration(duration);
-			}
+				// Edited name (sets duration to 1)
+				if (i->duration() == 1)
+				{
+					i->setDuration(duration);
+				}
 			i->setVideoURL(video_url);
 		}
 	}
 }
 
 // Add current file to playlist
-void Playlist::addCurrentFile() {
+void Playlist::addCurrentFile()
+{
 	qDebug("Playlist::addCurrentFile");
 	emit requestToAddCurrentFile();
 }
 
-void Playlist::addFiles() {
+void Playlist::addFiles()
+{
 	Extensions e;
 	QStringList files = MyFileDialog::getOpenFileNames(
-                            this, tr("Select one or more files to open"), 
-                            lastDir(),
-                            tr("Multimedia") + e.multimedia().forFilter() + ";;" +
-                            tr("All files") +" (*.*)" );
+		this, tr("Select one or more files to open"),
+		lastDir(),
+		tr("Multimedia") + e.multimedia().forFilter() + ";;" +
+			tr("All files") + " (*.*)");
 
-	if (files.count() != 0) {
+	if (files.count() != 0)
+	{
 		addFiles(files);
 		setModified(true);
 	}
 }
 
-void Playlist::addFiles(QStringList files, AutoGetInfo auto_get_info) {
+void Playlist::addFiles(QStringList files, AutoGetInfo auto_get_info)
+{
 	qDebug("Playlist::addFiles");
 
-	#if USE_INFOPROVIDER
+#if USE_INFOPROVIDER
 	bool get_info = (auto_get_info == GetInfo);
-	if (auto_get_info == UserDefined) {
+	if (auto_get_info == UserDefined)
+	{
 		get_info = automatically_get_info;
 	}
 
 	MediaData data;
 	setCursor(Qt::WaitCursor);
-	#endif
+#endif
 	listView->setSortingEnabled(false);
 
 	QString initial_file;
 	int new_current_item = -1;
-	if (count() == 1) {
+	if (count() == 1)
+	{
 		initial_file = itemData(0)->filename();
-		for (int n = 0; n < files.count(); n++) {
-			if (files[n] == initial_file) new_current_item = n;
+		for (int n = 0; n < files.count(); n++)
+		{
+			if (files[n] == initial_file)
+				new_current_item = n;
 		}
-		if (new_current_item != -1) clear();
+		if (new_current_item != -1)
+			clear();
 	}
 
-	for (int n = 0; n < files.count(); n++) {
+	for (int n = 0; n < files.count(); n++)
+	{
 		QString name = "";
 		double duration = 0;
-		#if USE_INFOPROVIDER
-		if ( (get_info) && (QFile::exists(files[n])) ) {
+#if USE_INFOPROVIDER
+		if ((get_info) && (QFile::exists(files[n])))
+		{
 			data = InfoProvider::getInfo(files[n]);
 			name = data.displayName(change_name);
 			duration = data.duration;
-			//qApp->processEvents();
+			// qApp->processEvents();
 		}
-		#endif
+#endif
 
-		//qDebug() << "Playlist::addFiles: comparing:" << initial_file << "with" << files[n];
+		// qDebug() << "Playlist::addFiles: comparing:" << initial_file << "with" << files[n];
 
 		addItem(files[n], name, duration);
 
-		if (QFile::exists(files[n])) {
+		if (QFile::exists(files[n]))
+		{
 			latest_dir = QFileInfo(files[n]).absolutePath();
 		}
 	}
-	#if USE_INFOPROVIDER
+#if USE_INFOPROVIDER
 	unsetCursor();
-	#endif
+#endif
 
-	if (new_current_item != -1) setCurrentItem(new_current_item);
+	if (new_current_item != -1)
+		setCurrentItem(new_current_item);
 
 	listView->setSortingEnabled(true);
-	if (shuffleAct->isChecked()) {
+	if (shuffleAct->isChecked())
+	{
 		shuffle(true);
-	} else {
+	}
+	else
+	{
 		resort();
 	}
 	qDebug() << "Playlist::addFiles: latest_dir:" << latest_dir;
 }
 
-void Playlist::addFile(QString file, AutoGetInfo auto_get_info) {
-	addFiles( QStringList() << file, auto_get_info );
+void Playlist::addFile(QString file, AutoGetInfo auto_get_info)
+{
+	addFiles(QStringList() << file, auto_get_info);
 }
 
-void Playlist::addDirectory() {
+void Playlist::addDirectory()
+{
 	QString s = MyFileDialog::getExistingDirectory(
-                    this, tr("Choose a directory"),
-                    lastDir() );
+		this, tr("Choose a directory"),
+		lastDir());
 
-	if (!s.isEmpty()) {
+	if (!s.isEmpty())
+	{
 		addDirectory(s);
 		latest_dir = s;
 	}
 }
 
-void Playlist::addUrls() {
+void Playlist::addUrls()
+{
 	MultilineInputDialog d(this);
-	if (d.exec() == QDialog::Accepted) {
+	if (d.exec() == QDialog::Accepted)
+	{
 		QStringList urls = d.lines();
-		foreach(QString u, urls) {
-			if (!u.isEmpty()) addItem( u, "", 0 );
+		foreach (QString u, urls)
+		{
+			if (!u.isEmpty())
+				addItem(u, "", 0);
 		}
 		setModified(true);
-		if (shuffleAct->isChecked()) shuffle(true);
+		if (shuffleAct->isChecked())
+			shuffle(true);
 	}
 }
 
-void Playlist::addOneDirectory(QString dir) {
+void Playlist::addOneDirectory(QString dir)
+{
 	QStringList filelist;
 
 	Extensions e;
@@ -1923,13 +2249,17 @@ void Playlist::addOneDirectory(QString dir) {
 
 	QString filename;
 	QStringList::Iterator it = dir_list.begin();
-	while( it != dir_list.end() ) {
+	while (it != dir_list.end())
+	{
 		filename = dir;
-		if (filename.right(1)!="/") filename += "/";
+		if (filename.right(1) != "/")
+			filename += "/";
 		filename += (*it);
 		QFileInfo fi(filename);
-		if (!fi.isDir()) {
-			if (rx_ext.indexIn(fi.suffix()) > -1) {
+		if (!fi.isDir())
+		{
+			if (rx_ext.indexIn(fi.suffix()) > -1)
+			{
 				filelist << filename;
 			}
 		}
@@ -1938,13 +2268,17 @@ void Playlist::addOneDirectory(QString dir) {
 	addFiles(filelist);
 }
 
-void Playlist::addDirectory(QString dir) {
+void Playlist::addDirectory(QString dir)
+{
 	addOneDirectory(dir);
 
-	if (recursive_add_directory) {
+	if (recursive_add_directory)
+	{
 		QFileInfoList dir_list = QDir(dir).entryInfoList(QStringList() << "*", QDir::AllDirs | QDir::NoDotAndDotDot);
-		for (int n=0; n < dir_list.count(); n++) {
-			if (dir_list[n].isDir()) {
+		for (int n = 0; n < dir_list.count(); n++)
+		{
+			if (dir_list[n].isDir())
+			{
 				qDebug("Playlist::addDirectory: adding directory: %s", dir_list[n].filePath().toUtf8().data());
 				addDirectory(dir_list[n].filePath());
 			}
@@ -1954,17 +2288,20 @@ void Playlist::addDirectory(QString dir) {
 }
 
 // Remove selected items
-void Playlist::removeSelected() {
+void Playlist::removeSelected()
+{
 	qDebug("Playlist::removeSelected");
 
 	QModelIndexList indexes = listView->selectionModel()->selectedRows();
 	int count = indexes.count();
 
 	qDebug() << "Playlist::removeSelected: count:" << count;
-	if (count < 1) return;
+	if (count < 1)
+		return;
 
 	std::sort(indexes.begin(), indexes.end());
-	for (int n = indexes.count() - 1; n > -1; --n) {
+	for (int n = indexes.count() - 1; n > -1; --n)
+	{
 		QModelIndex s_index = proxy->mapToSource(indexes.at(n));
 		int selected_row = indexes.at(n).row();
 		int actual_row = s_index.row();
@@ -1973,63 +2310,78 @@ void Playlist::removeSelected() {
 	}
 	setModified(true);
 
-	if (isEmpty()) setModified(false);
+	if (isEmpty())
+		setModified(false);
 
-	if (findCurrentItem() == -1) {
+	if (findCurrentItem() == -1)
+	{
 		int current = indexes.at(0).row() - 1;
-		if (current < 0) current = 0;
+		if (current < 0)
+			current = 0;
 		setCurrentItem(current);
 	}
 	updatePositionNumbers();
 }
 
-void Playlist::updatePositionNumbers() {
+void Playlist::updatePositionNumbers()
+{
 	qDebug("Playlist::updatePositionNumbers");
-	
-	for (int n = 0; n < count(); n++) {
-		PLItem * item = itemData(n);
+
+	for (int n = 0; n < count(); n++)
+	{
+		PLItem *item = itemData(n);
 		item->setPosition(n + 1);
 	}
 }
 
-void Playlist::removeAll() {
+void Playlist::removeAll()
+{
 	clear();
 	setPlaylistFilename("");
 }
 
-void Playlist::clearPlayedTag() {
-	for (int n = 0; n < count(); n++) {
+void Playlist::clearPlayedTag()
+{
+	for (int n = 0; n < count(); n++)
+	{
 		itemData(n)->setPlayed(false);
 	}
 }
 
-void Playlist::shuffle(bool enable) {
-	if (enable) {
-		for (int n = 0; n < count(); n++) {
-			PLItem * i = itemData(n);
-			#if (QT_VERSION >= QT_VERSION_CHECK(5, 10, 0))
-			i->setShufflePosition( QRandomGenerator::global()->generate() % 1000000 );
-			#else
-			i->setShufflePosition( qrand() % 1000000 );
-			#endif
+void Playlist::shuffle(bool enable)
+{
+	if (enable)
+	{
+		for (int n = 0; n < count(); n++)
+		{
+			PLItem *i = itemData(n);
+#if (QT_VERSION >= QT_VERSION_CHECK(5, 10, 0))
+			i->setShufflePosition(QRandomGenerator::global()->generate() % 1000000);
+#else
+			i->setShufflePosition(qrand() % 1000000);
+#endif
 		}
 		listView->sortByColumn(COL_SHUFFLE, Qt::AscendingOrder);
-	} else {
+	}
+	else
+	{
 		listView->sortByColumn(COL_NUM, Qt::AscendingOrder);
 	}
 }
 
-void Playlist::upItem() {
+void Playlist::upItem()
+{
 	QModelIndex index = listView->currentIndex();
 	QModelIndex s_index = proxy->mapToSource(index);
 
-	QModelIndex prev = listView->model()->index(index.row()-1, 0);
+	QModelIndex prev = listView->model()->index(index.row() - 1, 0);
 	QModelIndex s_prev = proxy->mapToSource(prev);
 
 	qDebug() << "Playlist::upItem: row:" << index.row() << "source row:" << s_index.row();
 	qDebug() << "Playlist::upItem: previous row:" << prev.row() << "previous source row:" << s_prev.row();
 
-	if (s_index.isValid() && s_prev.isValid()) {
+	if (s_index.isValid() && s_prev.isValid())
+	{
 		int row = s_index.row();
 		int prev_row = s_prev.row();
 
@@ -2041,27 +2393,29 @@ void Playlist::upItem() {
 		itemData(row)->setPosition(pos_num_prev);
 		itemData(prev_row)->setPosition(pos_num_current);
 
-		QList<QStandardItem*> cells = table->takeRow(row);
+		QList<QStandardItem *> cells = table->takeRow(row);
 		table->insertRow(s_prev.row(), cells);
-		listView->selectionModel()->setCurrentIndex(listView->model()->index(index.row()-1, 0), QItemSelectionModel::SelectCurrent | QItemSelectionModel::Rows);
+		listView->selectionModel()->setCurrentIndex(listView->model()->index(index.row() - 1, 0), QItemSelectionModel::SelectCurrent | QItemSelectionModel::Rows);
 
 		setModified(true);
 	}
 }
 
-void Playlist::downItem() {
+void Playlist::downItem()
+{
 	qDebug("Playlist::downItem");
 
 	QModelIndex index = listView->currentIndex();
 	QModelIndex s_index = proxy->mapToSource(index);
 
-	QModelIndex next = listView->model()->index(index.row()+1, 0);
+	QModelIndex next = listView->model()->index(index.row() + 1, 0);
 	QModelIndex s_next = proxy->mapToSource(next);
 
 	qDebug() << "Playlist::downItem: row:" << index.row() << "source row:" << s_index.row();
 	qDebug() << "Playlist::downItem: next row:" << next.row() << "next source row:" << s_next.row();
 
-	if (s_index.isValid() && s_next.isValid()) {
+	if (s_index.isValid() && s_next.isValid())
+	{
 		int row = s_index.row();
 		int next_row = s_next.row();
 
@@ -2073,54 +2427,63 @@ void Playlist::downItem() {
 		itemData(row)->setPosition(pos_num_next);
 		itemData(next_row)->setPosition(pos_num_current);
 
-		QList<QStandardItem*> cells = table->takeRow(row);
+		QList<QStandardItem *> cells = table->takeRow(row);
 		table->insertRow(s_next.row(), cells);
-		listView->selectionModel()->setCurrentIndex(listView->model()->index(index.row()+1, 0), QItemSelectionModel::SelectCurrent | QItemSelectionModel::Rows);
+		listView->selectionModel()->setCurrentIndex(listView->model()->index(index.row() + 1, 0), QItemSelectionModel::SelectCurrent | QItemSelectionModel::Rows);
 
 		setModified(true);
 	}
 }
 
-void Playlist::editCurrentItem() {
+void Playlist::editCurrentItem()
+{
 	QModelIndex v_index = listView->currentIndex();
 	QModelIndex s_index = proxy->mapToSource(v_index);
 	qDebug() << "Playlist::editCurrentItem: row:" << v_index.row() << "source row:" << s_index.row();
 	int current = s_index.row();
-	if (current > -1) editItem(current);
+	if (current > -1)
+		editItem(current);
 }
 
-void Playlist::editItem(int row) {
+void Playlist::editItem(int row)
+{
 	qDebug() << "Playlist::editItem:" << row;
 
-	PLItem * i = itemData(row);
+	PLItem *i = itemData(row);
 	QString current_name = i->name();
-	if (current_name.isEmpty()) current_name = i->filename();
+	if (current_name.isEmpty())
+		current_name = i->filename();
 
 	bool ok;
-	QString text = QInputDialog::getText( this,
-            tr("Edit name"),
-            tr("Type the name that will be displayed in the playlist for this file:"),
-            QLineEdit::Normal,
-            current_name, &ok );
-	if ( ok && !text.isEmpty() ) {
+	QString text = QInputDialog::getText(this,
+										 tr("Edit name"),
+										 tr("Type the name that will be displayed in the playlist for this file:"),
+										 QLineEdit::Normal,
+										 current_name, &ok);
+	if (ok && !text.isEmpty())
+	{
 		// user entered something and pressed OK
 		i->setName(text);
 
 		// If duration == 0 the name will be overwritten!
-		if (i->duration() < 1) i->setDuration(1);
+		if (i->duration() < 1)
+			i->setDuration(1);
 
-		setModified( true );
+		setModified(true);
 	}
 }
 
 #ifdef PLAYLIST_DELETE_FROM_DISK
-void Playlist::deleteSelectedFileFromDisk() {
+void Playlist::deleteSelectedFileFromDisk()
+{
 	qDebug("Playlist::deleteSelectedFileFromDisk");
 
-	if (!allow_delete_from_disk) return;
+	if (!allow_delete_from_disk)
+		return;
 
 	QModelIndex index = listView->currentIndex();
-	if (!index.isValid()) return;
+	if (!index.isValid())
+		return;
 
 	QModelIndex s_index = proxy->mapToSource(index);
 
@@ -2134,44 +2497,56 @@ void Playlist::deleteSelectedFileFromDisk() {
 	qDebug() << "Playlist::deleteSelectedFileFromDisk: current file:" << filename;
 
 	QFileInfo fi(filename);
-	if (fi.exists() && fi.isFile() && fi.isWritable()) {
+	if (fi.exists() && fi.isFile() && fi.isWritable())
+	{
 		// Ask the user for confirmation
 		int res = QMessageBox::question(this, tr("Confirm deletion"),
-					tr("You're about to DELETE the file '%1' from your drive.").arg(filename) + "<br>"+
-					tr("This action cannot be undone. Are you sure you want to proceed?"),
-					QMessageBox::Yes, QMessageBox::No);
+										tr("You're about to DELETE the file '%1' from your drive.").arg(filename) + "<br>" +
+											tr("This action cannot be undone. Are you sure you want to proceed?"),
+										QMessageBox::Yes, QMessageBox::No);
 
-		if (res == QMessageBox::Yes) {
-			// Delete file
-			#if SIMULATE_FILE_DELETION
+		if (res == QMessageBox::Yes)
+		{
+// Delete file
+#if SIMULATE_FILE_DELETION
 			bool success = true;
-			#else
+#else
 			bool success = QFile::remove(filename);
-			#endif
+#endif
 
-			if (success) {
+			if (success)
+			{
 				// Remove item from the playlist
 				table->removeRow(current);
-				if (findCurrentItem() == -1) {
-					if (current > 0) setCurrentItem(current-1); else setCurrentItem(0);
+				if (findCurrentItem() == -1)
+				{
+					if (current > 0)
+						setCurrentItem(current - 1);
+					else
+						setCurrentItem(0);
 				}
-				
+
 				// Update position numbers to avoid gaps
 				updatePositionNumbers();
-			} else {
+			}
+			else
+			{
 				QMessageBox::warning(this, tr("Deletion failed"),
-					tr("It wasn't possible to delete '%1'").arg(filename));
+									 tr("It wasn't possible to delete '%1'").arg(filename));
 			}
 		}
-	} else {
+	}
+	else
+	{
 		qDebug("Playlist::deleteSelectedFileFromDisk: file doesn't exists, it's not a file or it's not writable");
 		QMessageBox::information(this, tr("Error deleting the file"),
-			tr("It's not possible to delete '%1' from the filesystem.").arg(filename));
+								 tr("It's not possible to delete '%1' from the filesystem.").arg(filename));
 	}
 }
 #endif
 
-void Playlist::copyURL() {
+void Playlist::copyURL()
+{
 	qDebug("Playlist::copyURL");
 
 	QModelIndexList indexes = listView->selectionModel()->selectedRows();
@@ -2179,102 +2554,123 @@ void Playlist::copyURL() {
 
 	QString text;
 
-	for (int n = 0; n < count; n++) {
+	for (int n = 0; n < count; n++)
+	{
 		QModelIndex s_index = proxy->mapToSource(indexes.at(n));
 		int current = s_index.row();
 		text += itemData(current)->filename();
-		if (n < count-1) {
-			#ifdef Q_OS_WIN
+		if (n < count - 1)
+		{
+#ifdef Q_OS_WIN
 			text += "\r\n";
-			#else
+#else
 			text += "\n";
-			#endif
+#endif
 		}
 	}
 
-	if (!text.isEmpty()) QApplication::clipboard()->setText(text);
+	if (!text.isEmpty())
+		QApplication::clipboard()->setText(text);
 }
 
-void Playlist::openFolder() {
+void Playlist::openFolder()
+{
 	qDebug("Playlist::openFolder");
 
 	QModelIndex index = listView->currentIndex();
-	if (!index.isValid()) return;
+	if (!index.isValid())
+		return;
 	QModelIndex s_index = proxy->mapToSource(index);
 	int current = s_index.row();
-	PLItem * i = itemData(current);
+	PLItem *i = itemData(current);
 	QString filename = i->filename();
 
 	qDebug() << "Playlist::openFolder: filename:" << filename;
 
 	QFileInfo fi(filename);
-	if (fi.exists()) {
+	if (fi.exists())
+	{
 		QString src_folder = fi.absolutePath();
 		QDesktopServices::openUrl(QUrl::fromLocalFile(src_folder));
 	}
 }
 
 #ifdef CHROMECAST_SUPPORT
-void Playlist::playOnChromecast() {
+void Playlist::playOnChromecast()
+{
 	qDebug("Playlist::playOnChromecast");
 
 	QModelIndex index = listView->currentIndex();
-	if (!index.isValid()) return;
+	if (!index.isValid())
+		return;
 	QModelIndex s_index = proxy->mapToSource(index);
 	int current = s_index.row();
-	PLItem * i = itemData(current);
+	PLItem *i = itemData(current);
 	QString filename = i->filename();
 	QString video_url = i->videoURL();
 
 	QString url = filename;
-	if (!video_url.isEmpty()) url = video_url;
+	if (!video_url.isEmpty())
+		url = video_url;
 
-	if (QFile::exists(filename)) {
+	if (QFile::exists(filename))
+	{
 		Chromecast::instance()->openLocal(url, i->name());
-	} else {
+	}
+	else
+	{
 		Chromecast::instance()->openStream(url, i->name());
 	}
 }
 #else
-void Playlist::openURLInWeb() {
+void Playlist::openURLInWeb()
+{
 	qDebug("Playlist::openURLInWeb");
 
 	QModelIndex index = listView->currentIndex();
-	if (!index.isValid()) return;
+	if (!index.isValid())
+		return;
 	QModelIndex s_index = proxy->mapToSource(index);
 	int current = s_index.row();
-	PLItem * i = itemData(current);
+	PLItem *i = itemData(current);
 	QString filename = i->filename();
 	QString video_url = i->videoURL();
 
 	QString url = filename;
-	if (!video_url.isEmpty()) url = video_url;
+	if (!video_url.isEmpty())
+		url = video_url;
 
 	QDesktopServices::openUrl(QUrl(url));
 }
 #endif
 
 // Drag&drop
-void Playlist::dragEnterEvent( QDragEnterEvent *e ) {
+void Playlist::dragEnterEvent(QDragEnterEvent *e)
+{
 	qDebug("Playlist::dragEnterEvent");
 
-	if (e->mimeData()->hasUrls()) {
+	if (e->mimeData()->hasUrls())
+	{
 		e->acceptProposedAction();
 	}
 }
 
-void Playlist::dropEvent( QDropEvent *e ) {
+void Playlist::dropEvent(QDropEvent *e)
+{
 	qDebug("Playlist::dropEvent");
 
 	QStringList files;
 
-	if (e->mimeData()->hasUrls()) {
-		QList <QUrl> l = e->mimeData()->urls();
+	if (e->mimeData()->hasUrls())
+	{
+		QList<QUrl> l = e->mimeData()->urls();
 		QString s;
-		for (int n=0; n < l.count(); n++) {
-			if (l[n].isValid()) {
+		for (int n = 0; n < l.count(); n++)
+		{
+			if (l[n].isValid())
+			{
 				qDebug("Playlist::dropEvent: scheme: '%s'", l[n].scheme().toUtf8().data());
-				if (l[n].scheme() == "file") 
+				if (l[n].scheme() == "file")
 					s = l[n].toLocalFile();
 				else
 					s = l[n].toString();
@@ -2288,94 +2684,121 @@ void Playlist::dropEvent( QDropEvent *e ) {
 		}
 	}
 
-	#ifdef Q_OS_WIN
+#ifdef Q_OS_WIN
 	files = Helper::resolveSymlinks(files); // Check for Windows shortcuts
-	#endif
+#endif
 	files.sort();
 
 	QStringList only_files;
-	for (int n = 0; n < files.count(); n++) {
-		if ( QFileInfo( files[n] ).isDir() ) {
-			addDirectory( files[n] );
-		} else {
-			only_files.append( files[n] );
+	for (int n = 0; n < files.count(); n++)
+	{
+		if (QFileInfo(files[n]).isDir())
+		{
+			addDirectory(files[n]);
+		}
+		else
+		{
+			only_files.append(files[n]);
 		}
 	}
 
-	if (only_files.count() == 1) {
+	if (only_files.count() == 1)
+	{
 		// Check if the file is a playlist
 		QString filename = only_files[0];
 		QFileInfo fi(filename);
 		QString extension = fi.suffix().toLower();
-		if (extension == "m3u8" || extension == "m3u") { load_m3u(filename); return; }
-		else
-		if (extension == "pls") { load_pls(filename); return; }
-		else
-		if (extension == "xspf") { loadXSPF(filename); return; }
+		if (extension == "m3u8" || extension == "m3u")
+		{
+			load_m3u(filename);
+			return;
+		}
+		else if (extension == "pls")
+		{
+			load_pls(filename);
+			return;
+		}
+		else if (extension == "xspf")
+		{
+			loadXSPF(filename);
+			return;
+		}
 	}
 
-	addFiles( only_files );
+	addFiles(only_files);
 	setModified(true);
 }
 
-
-void Playlist::hideEvent( QHideEvent * ) {
+void Playlist::hideEvent(QHideEvent *)
+{
 	emit visibilityChanged(false);
 }
 
-void Playlist::showEvent( QShowEvent * ) {
+void Playlist::showEvent(QShowEvent *)
+{
 	emit visibilityChanged(true);
 }
 
-void Playlist::closeEvent( QCloseEvent * e )  {
+void Playlist::closeEvent(QCloseEvent *e)
+{
 	saveSettings();
 	e->accept();
 }
 
-void Playlist::playerFailed(QProcess::ProcessError e) {
+void Playlist::playerFailed(QProcess::ProcessError e)
+{
 	qDebug("Playlist::playerFailed");
-	if (ignore_player_errors) {
-		if (e != QProcess::FailedToStart) {
+	if (ignore_player_errors)
+	{
+		if (e != QProcess::FailedToStart)
+		{
 			playNext();
 		}
 	}
 }
 
-void Playlist::playerFinishedWithError(int e) {
+void Playlist::playerFinishedWithError(int e)
+{
 	qDebug("Playlist::playerFinishedWithError: %d", e);
-	if (ignore_player_errors) {
+	if (ignore_player_errors)
+	{
 		playNext();
 	}
 }
 
-void Playlist::maybeSaveSettings() {
+void Playlist::maybeSaveSettings()
+{
 	qDebug("Playlist::maybeSaveSettings");
-	if (isModified()) saveSettings();
+	if (isModified())
+		saveSettings();
 }
 
-void Playlist::saveSettings() {
+void Playlist::saveSettings()
+{
 	qDebug("Playlist::saveSettings");
 
-	if (!set) return;
+	if (!set)
+		return;
 
-	set->beginGroup( "playlist");
+	set->beginGroup("playlist");
 
-	set->setValue( "repeat", repeatAct->isChecked() );
-	set->setValue( "shuffle", shuffleAct->isChecked() );
+	set->setValue("repeat", repeatAct->isChecked());
+	set->setValue("shuffle", shuffleAct->isChecked());
 
-	set->setValue( "auto_get_info", automatically_get_info );
-	set->setValue( "recursive_add_directory", recursive_add_directory );
-	set->setValue( "save_playlist_in_config", save_playlist_in_config );
-	set->setValue( "play_files_from_start", play_files_from_start );
-	set->setValue( "start_play_on_load", start_play_on_load );
-	set->setValue( "automatically_play_next", automatically_play_next );
-	set->setValue( "ignore_player_errors", ignore_player_errors );
-	set->setValue( "change_name", change_name );
+	set->setValue("auto_get_info", automatically_get_info);
+	set->setValue("recursive_add_directory", recursive_add_directory);
+	set->setValue("save_playlist_in_config", save_playlist_in_config);
+	set->setValue("play_files_from_start", play_files_from_start);
+	set->setValue("start_play_on_load", start_play_on_load);
+	set->setValue("automatically_play_next", automatically_play_next);
+	set->setValue("ignore_player_errors", ignore_player_errors);
+	set->setValue("change_name", change_name);
 
-	set->setValue( "row_spacing", row_spacing );
+	set->setValue("row_spacing", row_spacing);
 
-	if (isWindow()) { // No dockable
-		set->setValue( "size", size() );
+	if (isWindow())
+	{ // No dockable
+		set->setValue("size", size());
 	}
 
 #ifdef PLAYLIST_DELETE_FROM_DISK
@@ -2384,52 +2807,56 @@ void Playlist::saveSettings() {
 
 	set->setValue(QString("header_state/2/%1").arg(Helper::qtVersion()), listView->horizontalHeader()->saveState());
 
-	set->setValue( "sort_column", proxy->sortColumn() );
-	set->setValue( "sort_order", proxy->sortOrder() );
-	set->setValue( "filter_case_sensitive", filterCaseSensitive() );
-	set->setValue( "filter", filter_edit->text() );
-	set->setValue( "sort_case_sensitive", sortCaseSensitive() );
-	set->setValue( "auto_sort", autoSort() );
+	set->setValue("sort_column", proxy->sortColumn());
+	set->setValue("sort_order", proxy->sortOrder());
+	set->setValue("filter_case_sensitive", filterCaseSensitive());
+	set->setValue("filter", filter_edit->text());
+	set->setValue("sort_case_sensitive", sortCaseSensitive());
+	set->setValue("auto_sort", autoSort());
 
-	set->setValue( "show_search", showSearchAct->isChecked() );
+	set->setValue("show_search", showSearchAct->isChecked());
 
 	set->endGroup();
 
-	set->beginGroup( "directories");
+	set->beginGroup("directories");
 	set->setValue("save_dirs", save_dirs);
-	set->setValue("latest_dir", save_dirs ? latest_dir : "" );
+	set->setValue("latest_dir", save_dirs ? latest_dir : "");
 	set->endGroup();
 
-	if (save_playlist_in_config) {
-		//Save current list
+	if (save_playlist_in_config)
+	{
+		// Save current list
 		set->beginGroup("playlist_contents");
 
 		// Remove all previous items
 		QStringList keys = set->allKeys();
-		foreach (const QString& key, keys) {
-			//qDebug() << key;
-			if (key.startsWith("items")) {
+		foreach (const QString &key, keys)
+		{
+			// qDebug() << key;
+			if (key.startsWith("items"))
+			{
 				set->remove(key);
 			}
 		}
 
 		set->beginWriteArray("items");
-		//set->setValue( "count", count() );
-		for (int n = 0; n < count(); n++ ) {
+		// set->setValue( "count", count() );
+		for (int n = 0; n < count(); n++)
+		{
 			set->setArrayIndex(n);
-			PLItem * i = itemData(n);
-			set->setValue( QString("item_%1_filename").arg(n), i->filename() );
-			set->setValue( QString("item_%1_duration").arg(n), i->duration() );
-			set->setValue( QString("item_%1_name").arg(n), i->name() );
-			set->setValue( QString("item_%1_params").arg(n), i->extraParams() );
-			set->setValue( QString("item_%1_video_url").arg(n), i->videoURL() );
-			set->setValue( QString("item_%1_icon_url").arg(n), i->iconURL() );
-			set->setValue( QString("item_%1_shuffle").arg(n), i->shufflePosition() );
+			PLItem *i = itemData(n);
+			set->setValue(QString("item_%1_filename").arg(n), i->filename());
+			set->setValue(QString("item_%1_duration").arg(n), i->duration());
+			set->setValue(QString("item_%1_name").arg(n), i->name());
+			set->setValue(QString("item_%1_params").arg(n), i->extraParams());
+			set->setValue(QString("item_%1_video_url").arg(n), i->videoURL());
+			set->setValue(QString("item_%1_icon_url").arg(n), i->iconURL());
+			set->setValue(QString("item_%1_shuffle").arg(n), i->shufflePosition());
 		}
 		set->endArray();
-		set->setValue( "current_item", findCurrentItem() );
+		set->setValue("current_item", findCurrentItem());
 		set->setValue("filename", playlistFilename());
-		set->setValue( "modified", modified );
+		set->setValue("modified", modified);
 
 		set->endGroup();
 	}
@@ -2441,34 +2868,40 @@ void Playlist::saveSettings() {
 	set->endGroup();
 #endif
 
-	if (set->contains("playlist/change_title")) set->remove("playlist/change_title");
-	if (set->contains("playlist/sort_case_sensivity")) set->remove("playlist/sort_case_sensivity");
-	if (set->contains("playlist/filter_case_sensivity")) set->remove("playlist/filter_case_sensivity");
+	if (set->contains("playlist/change_title"))
+		set->remove("playlist/change_title");
+	if (set->contains("playlist/sort_case_sensivity"))
+		set->remove("playlist/sort_case_sensivity");
+	if (set->contains("playlist/filter_case_sensivity"))
+		set->remove("playlist/filter_case_sensivity");
 }
 
-void Playlist::loadSettings() {
+void Playlist::loadSettings()
+{
 	qDebug("Playlist::loadSettings");
 
-	if (!set) return;
+	if (!set)
+		return;
 
-	set->beginGroup( "playlist");
+	set->beginGroup("playlist");
 
-	repeatAct->setChecked( set->value( "repeat", repeatAct->isChecked() ).toBool() );
-	shuffleAct->setChecked( set->value( "shuffle", shuffleAct->isChecked() ).toBool() );
+	repeatAct->setChecked(set->value("repeat", repeatAct->isChecked()).toBool());
+	shuffleAct->setChecked(set->value("shuffle", shuffleAct->isChecked()).toBool());
 
-	automatically_get_info = set->value( "auto_get_info", automatically_get_info ).toBool();
-	recursive_add_directory = set->value( "recursive_add_directory", recursive_add_directory ).toBool();
-	save_playlist_in_config = set->value( "save_playlist_in_config", save_playlist_in_config ).toBool();
-	play_files_from_start = set->value( "play_files_from_start", play_files_from_start ).toBool();
-	start_play_on_load = set->value( "start_play_on_load", start_play_on_load ).toBool();
-	automatically_play_next = set->value( "automatically_play_next", automatically_play_next ).toBool();
-	ignore_player_errors = set->value( "ignore_player_errors", ignore_player_errors ).toBool();
-	change_name = set->value( "change_name", change_name ).toBool();
+	automatically_get_info = set->value("auto_get_info", automatically_get_info).toBool();
+	recursive_add_directory = set->value("recursive_add_directory", recursive_add_directory).toBool();
+	save_playlist_in_config = set->value("save_playlist_in_config", save_playlist_in_config).toBool();
+	play_files_from_start = set->value("play_files_from_start", play_files_from_start).toBool();
+	start_play_on_load = set->value("start_play_on_load", start_play_on_load).toBool();
+	automatically_play_next = set->value("automatically_play_next", automatically_play_next).toBool();
+	ignore_player_errors = set->value("ignore_player_errors", ignore_player_errors).toBool();
+	change_name = set->value("change_name", change_name).toBool();
 
-	row_spacing = set->value( "row_spacing", row_spacing ).toInt();
+	row_spacing = set->value("row_spacing", row_spacing).toInt();
 
-	if (isWindow()) { // No dockable
-		resize( set->value("size", size()).toSize() );
+	if (isWindow())
+	{ // No dockable
+		resize(set->value("size", size()).toSize());
 	}
 
 #ifdef PLAYLIST_DELETE_FROM_DISK
@@ -2480,151 +2913,178 @@ void Playlist::loadSettings() {
 	int sort_column = set->value("sort_column", COL_NUM).toInt();
 	int sort_order = set->value("sort_order", Qt::AscendingOrder).toInt();
 	bool filter_case_sensitive = set->value("filter_case_sensitive", false).toBool();
-	QString filter = set->value( "filter").toString();
+	QString filter = set->value("filter").toString();
 	bool sort_case_sensitive = set->value("sort_case_sensitive", false).toBool();
 	bool auto_sort = set->value("auto_sort", false).toBool();
 
-	showSearchAct->setChecked( set->value( "show_search", false).toBool() );
+	showSearchAct->setChecked(set->value("show_search", false).toBool());
 
 	set->endGroup();
 
-	set->beginGroup( "directories");
+	set->beginGroup("directories");
 	save_dirs = set->value("save_dirs", save_dirs).toBool();
-	if (save_dirs) {
+	if (save_dirs)
+	{
 		latest_dir = set->value("latest_dir", latest_dir).toString();
 	}
 	set->endGroup();
 
-	if (save_playlist_in_config) {
-		//Load latest list
+	if (save_playlist_in_config)
+	{
+		// Load latest list
 		set->beginGroup("playlist_contents");
 		int count = set->beginReadArray("items");
 
 		QString filename, name;
 		double duration;
-		for (int n = 0; n < count; n++) {
+		for (int n = 0; n < count; n++)
+		{
 			set->setArrayIndex(n);
-			filename = set->value( QString("item_%1_filename").arg(n), "" ).toString();
-			duration = set->value( QString("item_%1_duration").arg(n), -1 ).toDouble();
-			name = set->value( QString("item_%1_name").arg(n), "" ).toString();
-			QStringList params = set->value( QString("item_%1_params").arg(n), QStringList()).toStringList();
-			QString video_url = set->value( QString("item_%1_video_url").arg(n), "").toString();
-			QString icon_url = set->value( QString("item_%1_icon_url").arg(n), "").toString();
-			int shuffle_pos = set->value( QString("item_%1_shuffle").arg(n), n).toInt();
-			addItem( filename, name, duration, params, video_url, icon_url, shuffle_pos );
+			filename = set->value(QString("item_%1_filename").arg(n), "").toString();
+			duration = set->value(QString("item_%1_duration").arg(n), -1).toDouble();
+			name = set->value(QString("item_%1_name").arg(n), "").toString();
+			QStringList params = set->value(QString("item_%1_params").arg(n), QStringList()).toStringList();
+			QString video_url = set->value(QString("item_%1_video_url").arg(n), "").toString();
+			QString icon_url = set->value(QString("item_%1_icon_url").arg(n), "").toString();
+			int shuffle_pos = set->value(QString("item_%1_shuffle").arg(n), n).toInt();
+			addItem(filename, name, duration, params, video_url, icon_url, shuffle_pos);
 		}
 		set->endArray();
-		setCurrentItem( set->value( "current_item", -1 ).toInt() );
-		setPlaylistFilename( set->value("filename", "").toString() );
-		setModified( set->value( "modified", false ).toBool() );
+		setCurrentItem(set->value("current_item", -1).toInt());
+		setPlaylistFilename(set->value("filename", "").toString());
+		setModified(set->value("modified", false).toBool());
 
 		set->endGroup();
-		//listView->resizeColumnsToContents();
+		// listView->resizeColumnsToContents();
 	}
 
 #ifdef PLAYLIST_DOWNLOAD
 	set->beginGroup("history");
 	history_urls->setMaxItems(set->value("max_items", 50).toInt());
-	history_urls->fromStringList( set->value("urls", history_urls->toStringList()).toStringList() );
+	history_urls->fromStringList(set->value("urls", history_urls->toStringList()).toStringList());
 	set->endGroup();
 #endif
 
 	setFilterCaseSensitive(filter_case_sensitive);
 	setSortCaseSensitive(sort_case_sensitive);
-	proxy->sort(sort_column, (Qt::SortOrder) sort_order);
+	proxy->sort(sort_column, (Qt::SortOrder)sort_order);
 	filter_edit->setText(filter);
 	setAutoSort(auto_sort);
 
-	if (!listView->isColumnHidden(COL_NUM)) showPositionColumnAct->setChecked(true);
-	if (!listView->isColumnHidden(COL_NAME)) showNameColumnAct->setChecked(true);
-	if (!listView->isColumnHidden(COL_TIME)) showDurationColumnAct->setChecked(true);
-	if (!listView->isColumnHidden(COL_FILENAME)) showFilenameColumnAct->setChecked(true);
-	if (!listView->isColumnHidden(COL_SHUFFLE)) showShuffleColumnAct->setChecked(true);
+	if (!listView->isColumnHidden(COL_NUM))
+		showPositionColumnAct->setChecked(true);
+	if (!listView->isColumnHidden(COL_NAME))
+		showNameColumnAct->setChecked(true);
+	if (!listView->isColumnHidden(COL_TIME))
+		showDurationColumnAct->setChecked(true);
+	if (!listView->isColumnHidden(COL_FILENAME))
+		showFilenameColumnAct->setChecked(true);
+	if (!listView->isColumnHidden(COL_SHUFFLE))
+		showShuffleColumnAct->setChecked(true);
 }
 
-QString Playlist::lastDir() {
+QString Playlist::lastDir()
+{
 	QString last_dir = latest_dir;
 	return last_dir;
 }
 
-void Playlist::setPositionColumnVisible(bool b) {
+void Playlist::setPositionColumnVisible(bool b)
+{
 	listView->setColumnHidden(COL_NUM, !b);
 }
 
-void Playlist::setNameColumnVisible(bool b) {
+void Playlist::setNameColumnVisible(bool b)
+{
 	listView->setColumnHidden(COL_NAME, !b);
 }
 
-void Playlist::setDurationColumnVisible(bool b) {
+void Playlist::setDurationColumnVisible(bool b)
+{
 	listView->setColumnHidden(COL_TIME, !b);
 }
 
-void Playlist::setFilenameColumnVisible(bool b) {
+void Playlist::setFilenameColumnVisible(bool b)
+{
 	listView->setColumnHidden(COL_FILENAME, !b);
 }
 
-void Playlist::setShuffleColumnVisible(bool b) {
+void Playlist::setShuffleColumnVisible(bool b)
+{
 	listView->setColumnHidden(COL_SHUFFLE, !b);
 }
 
-void Playlist::setAutoSort(bool b) {
+void Playlist::setAutoSort(bool b)
+{
 	proxy->setDynamicSortFilter(b);
 }
 
-bool Playlist::autoSort() {
+bool Playlist::autoSort()
+{
 	return proxy->dynamicSortFilter();
 }
 
-void Playlist::setSortCaseSensitive(bool b) {
+void Playlist::setSortCaseSensitive(bool b)
+{
 	Qt::CaseSensitivity c = b ? Qt::CaseSensitive : Qt::CaseInsensitive;
 	proxy->setSortCaseSensitivity(c);
 }
 
-bool Playlist::sortCaseSensitive() {
+bool Playlist::sortCaseSensitive()
+{
 	return (proxy->sortCaseSensitivity() == Qt::CaseSensitive);
 }
 
-void Playlist::setFilterCaseSensitive(bool b) {
+void Playlist::setFilterCaseSensitive(bool b)
+{
 	Qt::CaseSensitivity c = b ? Qt::CaseSensitive : Qt::CaseInsensitive;
 	proxy->setFilterCaseSensitivity(c);
 }
 
-bool Playlist::filterCaseSensitive() {
+bool Playlist::filterCaseSensitive()
+{
 	return (proxy->filterCaseSensitivity() == Qt::CaseSensitive);
 }
 
 #ifdef PLAYLIST_DOWNLOAD
-void Playlist::openUrl() {
+void Playlist::openUrl()
+{
 	qDebug("Playlist::openUrl");
 
 	InputURL d(this);
 
 	// Get url from clipboard
 	QString clipboard_text = QApplication::clipboard()->text();
-	if (!clipboard_text.isEmpty() && clipboard_text.contains("://")) {
+	if (!clipboard_text.isEmpty() && clipboard_text.contains("://"))
+	{
 		d.setURL(clipboard_text);
 	}
 
-	for (int n = 0; n < history_urls->count(); n++) {
+	for (int n = 0; n < history_urls->count(); n++)
+	{
 		d.setURL(history_urls->url(n));
 	}
 
-	if (d.exec() == QDialog::Accepted ) {
+	if (d.exec() == QDialog::Accepted)
+	{
 		QString url = d.url();
-		if (!url.isEmpty()) {
+		if (!url.isEmpty())
+		{
 			history_urls->addUrl(url);
 			openUrl(url);
 		}
 	}
 }
 
-void Playlist::openUrl(const QString & orig_url) {
+void Playlist::openUrl(const QString &orig_url)
+{
 	QString url = QString(orig_url);
 
 	qDebug() << "Playlist::openUrl:" << url;
 
 #ifdef YT_PLAYLIST_SUPPORT
-	if (isYTPlaylist(url)) {
+	if (isYTPlaylist(url))
+	{
 		setCursor(QCursor(Qt::WaitCursor));
 		RetrieveYoutubeUrl yt(this);
 		QList<itemMap> list = yt.getPlaylistItems(url);
@@ -2638,7 +3098,8 @@ void Playlist::openUrl(const QString & orig_url) {
 	showLoadingAnimation(true);
 }
 
-void Playlist::playlistDownloaded(QByteArray data) {
+void Playlist::playlistDownloaded(QByteArray data)
+{
 	qDebug("Playlist::playlistDownloaded");
 	// Save to a temporary file
 	QTemporaryFile tf;
@@ -2648,72 +3109,90 @@ void Playlist::playlistDownloaded(QByteArray data) {
 	QString tfile = tf.fileName();
 	qDebug() << "Playlist::playlistDownloaded: tfile:" << tfile;
 
-	if (data.contains("#EXTM3U")) {
+	if (data.contains("#EXTM3U"))
+	{
 		load_m3u(tfile, M3U8);
 		setPlaylistFilename("");
 	}
-	else
-	if (data.contains("[playlist]")) {
+	else if (data.contains("[playlist]"))
+	{
 		load_pls(tfile);
 		setPlaylistFilename("");
 	}
-	else
-	if (data.contains("xspf.org")) {
+	else if (data.contains("xspf.org"))
+	{
 		loadXSPF(tfile);
 		setPlaylistFilename("");
 	}
-	else {
-		QMessageBox::warning(this, "SMPlayer", tr("It's not possible to load this playlist") +": "+ tr("Unrecognized format."));
+	else
+	{
+		QMessageBox::warning(this, "SMPlayer", tr("It's not possible to load this playlist") + ": " + tr("Unrecognized format."));
 	}
 
 	showLoadingAnimation(false);
 }
 
-void Playlist::errorOcurred(int error_number, QString error_str) {
+void Playlist::errorOcurred(int error_number, QString error_str)
+{
 	showLoadingAnimation(false);
 
 	qDebug() << "Playlist::errorOcurred:" << error_number << ":" << error_str;
 	QMessageBox::warning(this, "SMPlayer", error_str);
 }
 
-void Playlist::showLoadingAnimation(bool b) {
-	if (b) animation->start(); else animation->stop();
+void Playlist::showLoadingAnimation(bool b)
+{
+	if (b)
+		animation->start();
+	else
+		animation->stop();
 	loading_label_action->setVisible(b);
 }
 
-void Playlist::setMaxItemsUrlHistory(int max_items) {
+void Playlist::setMaxItemsUrlHistory(int max_items)
+{
 	history_urls->setMaxItems(max_items);
 }
 
-int Playlist::maxItemsUrlHistory() {
+int Playlist::maxItemsUrlHistory()
+{
 	return history_urls->maxItems();
 }
 #endif
 
-void Playlist::headerClicked(int index) {
+void Playlist::headerClicked(int index)
+{
 	qDebug() << "Playlist::headerClicked:" << index;
 	shuffleAct->setChecked(false);
 }
 
 // Language change stuff
-void Playlist::changeEvent(QEvent *e) {
-	if (e->type() == QEvent::LanguageChange) {
+void Playlist::changeEvent(QEvent *e)
+{
+	if (e->type() == QEvent::LanguageChange)
+	{
 		retranslateStrings();
-	} else {
+	}
+	else
+	{
 		QWidget::changeEvent(e);
 	}
 }
 
-void Playlist::resort() {
-	if (!listView->isSortingEnabled()) return;
+void Playlist::resort()
+{
+	if (!listView->isSortingEnabled())
+		return;
 	int col = listView->horizontalHeader()->sortIndicatorSection();
 	Qt::SortOrder order = listView->horizontalHeader()->sortIndicatorOrder();
 	listView->sortByColumn(col, order);
 }
 
-void Playlist::savePosition() {
+void Playlist::savePosition()
+{
 	qDebug() << "Playlist::savePosition:" << playlist_filename;
-	if (set && !playlist_filename.isEmpty() && !isEmpty()) {
+	if (set && !playlist_filename.isEmpty() && !isEmpty())
+	{
 		QString key = playlist_filename.toUtf8().toBase64();
 		int current_position = findCurrentItem();
 		qDebug() << "Playlist::savePosition: key:" << key << "position:" << current_position;
@@ -2723,15 +3202,18 @@ void Playlist::savePosition() {
 	}
 }
 
-int Playlist::loadPosition() {
+int Playlist::loadPosition()
+{
 	int position = 0;
-	if (set) {
+	if (set)
+	{
 		set->beginGroup("playlist_positions");
 		QString key = playlist_filename.toUtf8().toBase64();
 		qDebug() << "Playlist::loadPosition: key:" << key;
 		int saved_pos = set->value(key, -1).toInt();
 		set->endGroup();
-		if (saved_pos >= 0 && saved_pos < count()) position = saved_pos;
+		if (saved_pos >= 0 && saved_pos < count())
+			position = saved_pos;
 	}
 	qDebug() << "Playlist::loadPosition:" << playlist_filename << "position:" << position;
 	return position;
