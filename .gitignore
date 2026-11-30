@@ -4,6 +4,8 @@
 /src/.ui
 /src/qrc_*.cpp
 
+mpv.exe
+
 # built translation files
 /src/translations/*.qm
 
