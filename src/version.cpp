@@ -24,9 +24,9 @@
 
 #define VERSION "26.8.29"
 
-#if USE_SVN_VERSIONS && DEVELOPMENT_VERSION
-#include "svn_revision.h"
-#else
+//#if USE_SVN_VERSIONS && DEVELOPMENT_VERSION
+// #include "svn_revision.h"
+#ifndef SVN_REVISION
 #define SVN_REVISION "10444"
 #endif
 
