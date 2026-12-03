@@ -1123,10 +1123,10 @@ void Playlist::writePlayLogCSV(const QString &playlist_file)
 		return;
 
 	QString csv_file = pfi.absolutePath() + "/" + pfi.completeBaseName() + ".csv";
-	bool new_file = !QFileInfo(csv_file).exists();
+    bool new_file = !QFileInfo::exists(csv_file);
 
 	QFile f(csv_file);
-	if (!f.open(QIODevice::WriteOnly | QIODevice::Append))
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
 	{
 		qWarning() << "Playlist::writePlayLogCSV: can't open" << csv_file;
 		return;
